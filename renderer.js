@@ -29,7 +29,7 @@
   }
 
   function stripGrandPrefix(prizeText) {
-    var s = String(prizeText || "");
+    var s = String(prizeText || "").split("|")[0].trim();
     if (s.charAt(0) === "★") {
       return { isGrand: true, clean: s.slice(1).trim() || "特賞" };
     }

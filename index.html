@@ -15,6 +15,9 @@
       </div>
 
       <div class="toolbar-actions">
+        <button id="btn-showcase" class="btn" type="button" title="景品を1つずつ発表する (P)">
+          🎁 景品発表
+        </button>
         <button id="btn-next-random" class="btn btn-primary" type="button" title="未抽選の人からランダムに1人スタート (Space)">
           🎲 ランダム1人
         </button>
@@ -87,10 +90,10 @@
 
           <div class="field-group">
             <div class="field-header">
-              <label for="input-prizes">景品リスト（先頭に「★」で特賞演出）</label>
+              <label for="input-prizes">景品リスト（先頭「★」で特賞 / 「| 説明」で補足可）</label>
               <span class="count-pill" id="count-prizes">0個</span>
             </div>
-            <textarea id="input-prizes" rows="10" spellcheck="false" placeholder="★温泉旅行&#10;高級和牛&#10;美容家電..."></textarea>
+            <textarea id="input-prizes" rows="10" spellcheck="false" placeholder="★温泉旅行 | ペア宿泊券&#10;高級和牛&#10;美容家電..."></textarea>
             <div class="field-actions">
               <button id="btn-shuffle-prizes" class="btn btn-sm" type="button">🔀 景品をシャッフル</button>
               <button id="btn-load-sample" class="btn btn-sm" type="button">📝 18名サンプル読込</button>
@@ -174,10 +177,83 @@
     </div>
   </div>
 
+  <!-- Prize Showcase Overlay (Placeholder UI for MC prize presentation) -->
+  <div class="showcase-backdrop hidden" id="showcase-overlay" role="dialog" aria-modal="true" aria-labelledby="showcase-title">
+    <div class="showcase-shell">
+      <div class="showcase-topbar">
+        <div class="showcase-title-group">
+          <span class="showcase-title" id="showcase-title">🎁 景品発表（仮UI）</span>
+          <span class="showcase-progress" id="showcase-progress">発表待機中</span>
+        </div>
+        <button id="btn-showcase-close" class="modal-close" type="button" aria-label="閉じる">✕</button>
+      </div>
+
+      <!-- View 1: Intro / Order Setup -->
+      <section class="showcase-view" id="showcase-view-intro">
+        <div class="showcase-intro-box">
+          <p class="showcase-intro-counts" id="showcase-intro-counts">全 18 個の景品</p>
+          <div class="showcase-intro-controls">
+            <label class="showcase-field">
+              <span>発表順：</span>
+              <select id="showcase-order">
+                <option value="grand_last">特賞を最後に発表（おすすめ）</option>
+                <option value="lane_order">盤面の左から順</option>
+                <option value="random">ランダム順</option>
+              </select>
+            </label>
+            <label class="showcase-check">
+              <input type="checkbox" id="showcase-step-reveal" checked />
+              <span>1つずつ「？？？」から公開する</span>
+            </label>
+          </div>
+          <button id="btn-showcase-start" class="btn btn-primary showcase-start-btn" type="button">
+            ▶ 発表スタート (Space)
+          </button>
+        </div>
+      </section>
+
+      <!-- View 2: Presenting -->
+      <section class="showcase-view hidden" id="showcase-view-presenting">
+        <div class="showcase-stage-card" id="showcase-stage-card">
+          <div class="showcase-card-meta" id="showcase-card-meta">第 1 景品</div>
+          <div class="showcase-card-badge" id="showcase-card-badge">未公開</div>
+          <div class="showcase-card-title" id="showcase-card-title">？？？</div>
+          <p class="showcase-card-desc" id="showcase-card-desc"></p>
+          <button id="btn-showcase-reveal" class="btn btn-primary showcase-reveal-btn" type="button">
+            👀 この景品を公開する
+          </button>
+        </div>
+
+        <div class="showcase-chip-strip" id="showcase-chip-strip"></div>
+
+        <div class="showcase-controls">
+          <div class="showcase-controls-left">
+            <button id="btn-showcase-prev" class="btn" type="button">← 前へ</button>
+            <button id="btn-showcase-next" class="btn btn-primary" type="button">公開する</button>
+          </div>
+          <div class="showcase-controls-right">
+            <button id="btn-showcase-reveal-all" class="btn" type="button">全公開して一覧へ (G)</button>
+            <button id="btn-showcase-restart" class="btn" type="button">最初に戻る</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 3: Summary Grid -->
+      <section class="showcase-view hidden" id="showcase-view-summary">
+        <div class="showcase-summary-grid" id="showcase-summary-grid"></div>
+        <div class="showcase-controls">
+          <button id="btn-showcase-back-to-intro" class="btn" type="button">最初に戻る</button>
+          <button id="btn-showcase-done" class="btn btn-primary" type="button">🎋 あみだくじ本番へ進む (Space)</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
   <script src="nobilkun.js"></script>
   <script src="sound.js"></script>
   <script src="ladder.js"></script>
   <script src="renderer.js"></script>
+  <script src="prize_showcase.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

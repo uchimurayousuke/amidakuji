@@ -228,6 +228,7 @@
 
   // DOM References
   var elProgress = document.getElementById("progress-badge");
+  var btnShowcase = document.getElementById("btn-showcase");
   var btnNextRandom = document.getElementById("btn-next-random");
   var btnAllStart = document.getElementById("btn-all-start");
   var btnManualRung = document.getElementById("btn-manual-rung");
@@ -346,6 +347,7 @@
 
     var isIdle = state.mode === "idle";
     var hasStartedAny = state.results.length > 0;
+    btnShowcase.disabled = !isIdle;
     btnNextRandom.disabled = !isIdle || remaining.length === 0;
     btnAllStart.disabled = !isIdle || remaining.length === 0;
     btnManualRung.disabled = !isIdle || hasStartedAny;
@@ -940,10 +942,43 @@
   });
   document.getElementById("btn-csv-results").addEventListener("click", downloadResultsCsv);
 
+  // Prize Showcase integration
+  if (window.PrizeShowcase) {
+    window.PrizeShowcase.init({
+      onStart: function () {
+        sound.unlock().then(function () {
+          sound.playStart();
+          updateUIState();
+        });
+      },
+      onReveal: function (item, index) {
+        sound.unlock().then(function () {
+          if (item && item.isGrand) {
+            sound.playKusudama(true);
+          } else {
+            sound.playTurn(index || 0);
+          }
+          updateUIState();
+        });
+      }
+    });
+  }
+
+  btnShowcase.addEventListener("click", function () {
+    if (state.mode !== "idle" || !window.PrizeShowcase) return;
+    closeSetupModal();
+    closeResultsModal();
+    window.PrizeShowcase.open(state.prizes);
+  });
+
   // Keyboard shortcuts
   document.addEventListener("keydown", function (ev) {
     var tag = ev.target && ev.target.tagName;
     if (tag === "TEXTAREA" || tag === "INPUT" || tag === "SELECT") return;
+
+    if (window.PrizeShowcase && window.PrizeShowcase.isOpen()) {
+      return;
+    }
 
     if (ev.key === "Escape") {
       closeSetupModal();
@@ -967,6 +1002,8 @@
       } else if (state.mode === "idle") {
         btnNextRandom.click();
       }
+    } else if (ev.key === "p" || ev.key === "P") {
+      if (state.mode === "idle") btnShowcase.click();
     } else if (ev.key === "m" || ev.key === "M") {
       btnSound.click();
     } else if (ev.key === "f" || ev.key === "F") {
