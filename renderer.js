@@ -939,6 +939,11 @@
     stripGrandPrefix: stripGrandPrefix,
     clientToWorld: clientToWorld,
     hitTestParticipantTag: hitTestParticipantTag,
-    hitTestManualRung: hitTestManualRung
+    hitTestManualRung: hitTestManualRung,
+    drawBackground: drawBackground,
+    drawSpeedLines: drawSpeedLines,
+    roundRectPath: roundRectPath,
+    drawLantern: drawLantern,
+    easeOutBack: easeOutBack
   };
 })();

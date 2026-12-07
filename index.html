@@ -10,35 +10,63 @@
   <div class="app-root" id="app-root">
     <header class="host-bar" id="host-bar">
       <div class="brand-group">
-        <span class="brand-title">🎋年末ジャンボあみだくじ🎋</span>
+        <div class="mode-switcher" role="tablist" aria-label="ゲームモード切替">
+          <button id="tab-amidakuji" class="mode-tab is-active" type="button" role="tab" aria-selected="true">🎋 あみだくじ</button>
+          <button id="tab-quiz" class="mode-tab" type="button" role="tab" aria-selected="false">⭕❌ 〇×クイズ</button>
+        </div>
         <span class="progress-badge" id="progress-badge">残り 18 / 18名</span>
+        <span class="progress-badge hidden" id="quiz-progress-badge">待機中・全 10 問</span>
       </div>
 
       <div class="toolbar-actions">
-        <button id="btn-showcase" class="btn" type="button" title="景品を1つずつ発表する (P)">
-          🎁 景品発表
-        </button>
-        <button id="btn-next-random" class="btn btn-primary" type="button" title="未抽選の人からランダムに1人スタート (Space)">
-          🎲 ランダム1人
-        </button>
-        <button id="btn-all-start" class="btn btn-accent" type="button" title="残りのメンバー全員を一斉にスタート">
-          ⚡ 残り全員一斉
-        </button>
-        <button id="btn-manual-rung" class="btn" type="button" title="盤面の縦線の間をクリックして横線を1本追加">
-          ＋ 横線追加
-        </button>
-        <button id="btn-regenerate" class="btn" type="button" title="あみだの横線をランダムに作り直す">
-          🔀 再生成
-        </button>
-        <button id="btn-toggle-fog" class="btn" type="button" title="中盤の霧を一時的に晴らす／戻す">
-          ☁ 霧を晴らす
-        </button>
-        <button id="btn-results" class="btn" type="button" title="当選結果一覧を表示">
-          📋 結果一覧
-        </button>
-        <button id="btn-setup" class="btn" type="button" title="参加者・景品・演出の設定">
-          ⚙ 設定
-        </button>
+        <div class="mode-actions" id="actions-amidakuji">
+          <button id="btn-showcase" class="btn" type="button" title="景品を1つずつ発表する (P)">
+            🎁 景品発表
+          </button>
+          <button id="btn-next-random" class="btn btn-primary" type="button" title="未抽選の人からランダムに1人スタート (Space)">
+            🎲 ランダム1人
+          </button>
+          <button id="btn-all-start" class="btn btn-accent" type="button" title="残りのメンバー全員を一斉にスタート">
+            ⚡ 残り全員一斉
+          </button>
+          <button id="btn-manual-rung" class="btn" type="button" title="盤面の縦線の間をクリックして横線を1本追加">
+            ＋ 横線追加
+          </button>
+          <button id="btn-regenerate" class="btn" type="button" title="あみだの横線をランダムに作り直す">
+            🔀 再生成
+          </button>
+          <button id="btn-toggle-fog" class="btn" type="button" title="中盤の霧を一時的に晴らす／戻す">
+            ☁ 霧を晴らす
+          </button>
+          <button id="btn-results" class="btn" type="button" title="当選結果一覧を表示">
+            📋 結果一覧
+          </button>
+          <button id="btn-setup" class="btn" type="button" title="参加者・景品・演出の設定">
+            ⚙ 設定
+          </button>
+        </div>
+
+        <div class="mode-actions hidden" id="actions-quiz">
+          <button id="btn-quiz-prev" class="btn" type="button" title="前の問題に戻る (←)">
+            ← 前へ
+          </button>
+          <button id="btn-quiz-action" class="btn btn-primary" type="button" title="クイズを進行する (Space / Enter)">
+            ▶ クイズスタート (Space)
+          </button>
+          <button id="btn-quiz-timer-toggle" class="btn" type="button" title="タイマーの開始・一時停止 (T)">
+            ⏱ タイマー (T)
+          </button>
+          <button id="btn-quiz-replay" class="btn" type="button" title="現在の問題を最初からやり直す (R)">
+            ↺ やり直す
+          </button>
+          <button id="btn-quiz-list" class="btn" type="button" title="問題一覧と答えを確認・ジャンプ">
+            📋 問題一覧
+          </button>
+          <button id="btn-quiz-setup" class="btn" type="button" title="クイズの問題・タイマー・演出を設定">
+            ⚙ クイズ設定
+          </button>
+        </div>
+
         <button id="btn-sound" class="btn" type="button" title="BGM・効果音 ON/OFF (M)">
           🔊 音声ON
         </button>
@@ -49,7 +77,7 @@
     </header>
 
     <main class="stage-wrap" id="stage-wrap">
-      <div class="canvas-box">
+      <div class="canvas-box" id="amidakuji-stage">
         <canvas id="stage-canvas" width="1280" height="720"></canvas>
 
         <div class="floating-hint hidden" id="manual-hint">
@@ -63,6 +91,110 @@
         <button id="btn-goal-continue" class="btn-goal-continue hidden" type="button">
           ▶ 次の抽選へ進む (Space)
         </button>
+      </div>
+
+      <div class="canvas-box quiz-stage hidden" id="quiz-stage">
+        <canvas id="quiz-bg-canvas" width="1280" height="720"></canvas>
+
+        <div class="quiz-ui-layer" id="quiz-ui-layer">
+          <!-- View 1: Title -->
+          <section class="quiz-view quiz-view-title" id="quiz-view-title">
+            <div class="quiz-title-medallions" aria-hidden="true">
+              <span class="quiz-medallion is-maru">〇</span>
+              <span class="quiz-medallion is-batu">×</span>
+            </div>
+            <h1 class="quiz-title-heading" id="quiz-title-heading">年末ジャンボ 〇×クイズ大会</h1>
+            <div class="quiz-title-badges">
+              <span class="quiz-info-pill" id="quiz-title-count-badge">全 10 問</span>
+              <span class="quiz-info-pill" id="quiz-title-timer-badge">シンキング 10秒</span>
+            </div>
+            <button id="btn-quiz-stage-start" class="quiz-stage-btn quiz-stage-btn-primary" type="button">
+              ▶ クイズスタート (Space)
+            </button>
+          </section>
+
+          <!-- View 2: Play -->
+          <section class="quiz-view quiz-view-play hidden" id="quiz-view-play">
+            <div class="quiz-play-top">
+              <div class="quiz-q-badges">
+                <span class="quiz-q-num-badge" id="quiz-q-num-badge">第 1 問 / 全 10 問</span>
+                <span class="quiz-q-cat-badge" id="quiz-q-cat-badge">雑学</span>
+              </div>
+
+              <div class="quiz-timer-box" id="quiz-timer-box">
+                <svg class="quiz-timer-svg" viewBox="0 0 100 100" aria-hidden="true">
+                  <circle class="quiz-timer-track" cx="50" cy="50" r="42"></circle>
+                  <circle class="quiz-timer-ring" id="quiz-timer-ring" cx="50" cy="50" r="42"></circle>
+                </svg>
+                <div class="quiz-timer-inner">
+                  <span class="quiz-timer-text" id="quiz-timer-text">10</span>
+                  <span class="quiz-timer-label" id="quiz-timer-label">秒</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="quiz-question-card" id="quiz-question-card">
+              <p class="quiz-question-text" id="quiz-question-text"></p>
+              <div class="quiz-status-banner hidden" id="quiz-status-banner"></div>
+            </div>
+
+            <div class="quiz-choices-area">
+              <div class="quiz-choices-row" id="quiz-choices-row">
+                <div class="quiz-choice-card quiz-choice-maru" id="quiz-card-maru">
+                  <span class="quiz-choice-symbol">〇</span>
+                  <span class="quiz-choice-label">マル（正しい）</span>
+                  <span class="quiz-choice-win-badge hidden" id="quiz-maru-badge">正解！</span>
+                </div>
+                <div class="quiz-choice-card quiz-choice-batu" id="quiz-card-batu">
+                  <span class="quiz-choice-symbol">×</span>
+                  <span class="quiz-choice-label">バツ（ちがう）</span>
+                  <span class="quiz-choice-win-badge hidden" id="quiz-batu-badge">正解！</span>
+                </div>
+              </div>
+
+              <div class="quiz-answer-stamp hidden" id="quiz-answer-stamp" aria-live="polite">
+                <span class="quiz-stamp-symbol" id="quiz-stamp-symbol">〇</span>
+                <span class="quiz-stamp-label" id="quiz-stamp-label">正解は 〇！</span>
+              </div>
+            </div>
+
+            <div class="quiz-explain-card hidden" id="quiz-explain-card">
+              <div class="quiz-explain-heading" id="quiz-explain-heading">正解は「〇（マル）」！</div>
+              <p class="quiz-explain-text" id="quiz-explain-text"></p>
+            </div>
+
+            <div class="quiz-stage-actions">
+              <button id="btn-quiz-stage-main" class="quiz-stage-btn quiz-stage-btn-primary" type="button">
+                ⏱ タイマー開始 (Space)
+              </button>
+              <button id="btn-quiz-stage-answer" class="quiz-stage-btn quiz-stage-btn-secondary" type="button">
+                👀 すぐ正解発表 (A)
+              </button>
+            </div>
+          </section>
+
+          <!-- View 3: Finale -->
+          <section class="quiz-view quiz-view-finale hidden" id="quiz-view-finale">
+            <div class="quiz-finale-card">
+              <div class="quiz-finale-kicker">🎊 クイズ大会フィナーレ 🎊</div>
+              <h2 class="quiz-finale-title" id="quiz-finale-title">全 10 問 クイズ大会終了！</h2>
+              <p class="quiz-finale-sub" id="quiz-finale-sub">ご参加ありがとうございました！</p>
+              <div class="quiz-finale-actions">
+                <button id="btn-quiz-finale-list" class="quiz-stage-btn quiz-stage-btn-secondary" type="button">
+                  📋 全問の答え一覧
+                </button>
+                <button id="btn-quiz-finale-restart" class="quiz-stage-btn quiz-stage-btn-secondary" type="button">
+                  ↺ 最初からもう一度
+                </button>
+                <button id="btn-quiz-finale-amidakuji" class="quiz-stage-btn quiz-stage-btn-primary" type="button">
+                  🎋 あみだくじへ進む
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <canvas id="quiz-fx-canvas" width="1280" height="720"></canvas>
       </div>
     </main>
   </div>
@@ -249,11 +381,131 @@
     </div>
   </div>
 
+  <!-- Quiz Setup Modal -->
+  <div class="modal-backdrop hidden" id="modal-quiz-setup" role="dialog" aria-modal="true" aria-labelledby="quiz-setup-modal-title">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h2 id="quiz-setup-modal-title">⚙ 〇×クイズ設定</h2>
+        <button id="btn-close-quiz-setup" class="modal-close" type="button" aria-label="閉じる">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="quiz-setup-top">
+          <label class="quiz-title-field">
+            <span>イベントタイトル：</span>
+            <input type="text" id="input-quiz-title" placeholder="年末ジャンボ 〇×クイズ大会" />
+          </label>
+        </div>
+
+        <div class="options-panel quiz-options-panel">
+          <h3>出題・演出設定</h3>
+          <div class="options-grid">
+            <label class="opt-select">
+              <span>シンキングタイム：</span>
+              <select id="opt-quiz-timer">
+                <option value="0">なし（手動）</option>
+                <option value="5">5秒</option>
+                <option value="10" selected>10秒（おすすめ）</option>
+                <option value="15">15秒</option>
+                <option value="20">20秒</option>
+                <option value="30">30秒</option>
+              </select>
+            </label>
+            <label class="opt-check">
+              <input type="checkbox" id="opt-quiz-autostart" />
+              <span>出題と同時にタイマーを自動開始</span>
+            </label>
+            <label class="opt-check">
+              <input type="checkbox" id="opt-quiz-drumroll" checked />
+              <span>正解発表前にドラムロール演出を入れる</span>
+            </label>
+            <label class="opt-check">
+              <input type="checkbox" id="opt-quiz-category" checked />
+              <span>ジャンルタグを表示する</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="quiz-editor-bar">
+          <div class="quiz-editor-tabs">
+            <button id="tab-quiz-editor-list" class="btn btn-sm is-active" type="button">📝 リストで編集</button>
+            <button id="tab-quiz-editor-bulk" class="btn btn-sm" type="button">📋 テキスト一括編集</button>
+            <span class="count-pill" id="quiz-setup-count">10問</span>
+          </div>
+          <div class="field-actions">
+            <button id="btn-quiz-shuffle" class="btn btn-sm" type="button">🔀 順番シャッフル</button>
+            <button id="btn-quiz-load-sample" class="btn btn-sm" type="button">📝 サンプル10問読込</button>
+          </div>
+        </div>
+
+        <div id="quiz-editor-list-panel">
+          <div class="quiz-editor-rows" id="quiz-editor-rows"></div>
+          <div class="quiz-editor-add-wrap">
+            <button id="btn-quiz-add-row" class="btn btn-sm" type="button">＋ 問題を追加</button>
+          </div>
+        </div>
+
+        <div id="quiz-editor-bulk-panel" class="hidden">
+          <textarea id="input-quiz-bulk" rows="10" spellcheck="false" placeholder="× | タコの心臓は1つである | 心臓は3つあります！ | 雑学"></textarea>
+          <p class="quiz-bulk-hint">※ 1行につき1問、<code>〇または× | 問題文 | 解説（任意） | ジャンル（任意）</code> の形式で入力してください。</p>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="btn-quiz-reset-progress" class="btn btn-danger" type="button">↺ 進行状況をリセット</button>
+        <div class="footer-right">
+          <button id="btn-cancel-quiz-setup" class="btn" type="button">キャンセル</button>
+          <button id="btn-apply-quiz-setup" class="btn btn-primary" type="button">✔ この内容で保存する</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quiz Question List Modal -->
+  <div class="modal-backdrop hidden" id="modal-quiz-list" role="dialog" aria-modal="true" aria-labelledby="quiz-list-modal-title">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h2 id="quiz-list-modal-title">📋 問題一覧</h2>
+        <button id="btn-close-quiz-list" class="modal-close" type="button" aria-label="閉じる">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="quiz-list-topbar">
+          <p class="results-summary" id="quiz-list-summary">公開済み 0問 / 全10問</p>
+          <label class="opt-check">
+            <input type="checkbox" id="opt-quiz-list-spoiler" />
+            <span>👁 未公開の答えも表示する</span>
+          </label>
+        </div>
+        <div class="results-table-wrap">
+          <table class="results-table">
+            <thead>
+              <tr>
+                <th>No.</th>
+                <th>状態</th>
+                <th>問題文</th>
+                <th>答え</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="quiz-list-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="btn-copy-quiz-list" class="btn" type="button">📄 テキストコピー</button>
+        <button id="btn-ok-quiz-list" class="btn btn-primary" type="button">閉じる</button>
+      </div>
+    </div>
+  </div>
+
   <script src="nobilkun.js"></script>
   <script src="sound.js"></script>
   <script src="ladder.js"></script>
   <script src="renderer.js"></script>
   <script src="prize_showcase.js"></script>
+  <script src="quiz.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

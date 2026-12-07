@@ -13,6 +13,7 @@
     this.unlocked = false;
     this.bgmTimer = null;
     this.bgmStep = 0;
+    this.drumrollTimer = null;
   }
 
   MatsuriSound.prototype.ensureContext = function () {
@@ -231,6 +232,113 @@
       }
       this._tone({ freq: notes[0] * 2, duration: 0.65, type: "sine", gain: 0.15, delay: 0.42 });
       this._tone({ freq: notes[2] * 2, duration: 0.65, type: "sine", gain: 0.13, delay: 0.44 });
+    }
+  };
+
+  MatsuriSound.prototype.playQuizQuestion = function () {
+    if (!this.ctx || !this.unlocked || this.muted) return;
+    // 拍子木 (カンッ)
+    this._noiseBurst({ duration: 0.065, freq: 2700, q: 3.0, gain: 0.46, delay: 0 });
+    this._tone({ freq: 1520, freqEnd: 1020, duration: 0.06, type: "triangle", gain: 0.3, delay: 0 });
+    // 陽旋法の上昇チャイム
+    var notes = [440.0, 587.33, 659.25, 880.0];
+    for (var i = 0; i < notes.length; i++) {
+      this._tone({
+        freq: notes[i],
+        duration: i === notes.length - 1 ? 0.28 : 0.13,
+        type: "triangle",
+        gain: 0.22,
+        delay: 0.08 + i * 0.065
+      });
+    }
+  };
+
+  MatsuriSound.prototype.playQuizTick = function (isUrgent) {
+    if (!this.ctx || !this.unlocked || this.muted) return;
+    if (isUrgent) {
+      this._noiseBurst({ duration: 0.045, freq: 3100, q: 3.2, gain: 0.4, delay: 0 });
+      this._tone({ freq: 1320, freqEnd: 920, duration: 0.055, type: "triangle", gain: 0.28, delay: 0 });
+      this._noiseBurst({ duration: 0.045, freq: 3300, q: 3.2, gain: 0.36, delay: 0.13 });
+      this._tone({ freq: 1480, freqEnd: 1040, duration: 0.055, type: "triangle", gain: 0.25, delay: 0.13 });
+    } else {
+      this._noiseBurst({ duration: 0.04, freq: 2300, q: 2.6, gain: 0.28, delay: 0 });
+      this._tone({ freq: 920, freqEnd: 660, duration: 0.05, type: "triangle", gain: 0.2, delay: 0 });
+    }
+  };
+
+  MatsuriSound.prototype.playQuizTimeUp = function () {
+    if (!this.ctx || !this.unlocked || this.muted) return;
+    // 太鼓＋鐘風の「カンカンッ！」
+    this._tone({ freq: 130, freqEnd: 65, duration: 0.22, type: "sine", gain: 0.45, delay: 0 });
+    this._noiseBurst({ duration: 0.09, freq: 2600, q: 2.2, gain: 0.44, delay: 0 });
+    this._tone({ freq: 1174.66, duration: 0.22, type: "triangle", gain: 0.28, delay: 0.01 });
+    this._tone({ freq: 1567.98, duration: 0.18, type: "sine", gain: 0.16, delay: 0.01 });
+
+    this._tone({ freq: 135, freqEnd: 62, duration: 0.32, type: "sine", gain: 0.5, delay: 0.2 });
+    this._noiseBurst({ duration: 0.11, freq: 2800, q: 2.4, gain: 0.5, delay: 0.2 });
+    this._tone({ freq: 1318.51, duration: 0.48, type: "triangle", gain: 0.32, delay: 0.21 });
+    this._tone({ freq: 1760.0, duration: 0.42, type: "sine", gain: 0.18, delay: 0.21 });
+  };
+
+  MatsuriSound.prototype.stopQuizDrumroll = function () {
+    if (this.drumrollTimer) {
+      clearInterval(this.drumrollTimer);
+      this.drumrollTimer = null;
+    }
+  };
+
+  MatsuriSound.prototype.startQuizDrumroll = function (durationMs) {
+    this.stopQuizDrumroll();
+    if (!this.ctx || !this.unlocked || this.muted) return;
+    var totalMs = Math.max(200, durationMs || 1350);
+    var intervalMs = 68;
+    var startTime = Date.now();
+    var step = 0;
+    var self = this;
+
+    function hit() {
+      var elapsed = Date.now() - startTime;
+      if (elapsed >= totalMs) {
+        self.stopQuizDrumroll();
+        return;
+      }
+      if (!self.ctx || !self.unlocked || self.muted) return;
+      var p = Math.min(1, elapsed / totalMs);
+      var baseFreq = 92 + p * 46 + (step % 2) * 8;
+      var gain = 0.24 + p * 0.26;
+      self._tone({ freq: baseFreq * 1.4, freqEnd: baseFreq * 0.68, duration: 0.065, type: "sine", gain: gain });
+      self._noiseBurst({ duration: 0.045, freq: 950 + p * 900, filterType: "bandpass", q: 1.4, gain: 0.14 + p * 0.16 });
+      step += 1;
+    }
+
+    hit();
+    this.drumrollTimer = setInterval(hit, intervalMs);
+  };
+
+  MatsuriSound.prototype.playQuizReveal = function (isMaru) {
+    if (!this.ctx || !this.unlocked || this.muted) return;
+    if (isMaru) {
+      // 明るい「ピンポーン♪」＋お祭り和音
+      this._tone({ freq: 1046.5, duration: 0.18, type: "triangle", gain: 0.32, delay: 0 });
+      this._tone({ freq: 1318.51, duration: 0.52, type: "triangle", gain: 0.34, delay: 0.14 });
+      this._tone({ freq: 1567.98, duration: 0.55, type: "sine", gain: 0.22, delay: 0.28 });
+      this._tone({ freq: 2093.0, duration: 0.65, type: "sine", gain: 0.16, delay: 0.32 });
+      this._noiseBurst({ duration: 0.1, freq: 2400, q: 1.5, gain: 0.22, delay: 0.28 });
+    } else {
+      // ×が正解：メリハリのあるクイズ発表ファンファーレ＋決定チャイム
+      this._noiseBurst({ duration: 0.12, freq: 1600, q: 1.2, gain: 0.36, delay: 0 });
+      var fanfare = [587.33, 783.99, 987.77, 1174.66];
+      for (var i = 0; i < fanfare.length; i++) {
+        this._tone({
+          freq: fanfare[i],
+          duration: i === fanfare.length - 1 ? 0.58 : 0.15,
+          type: "triangle",
+          gain: 0.26,
+          delay: 0.02 + i * 0.085
+        });
+      }
+      this._tone({ freq: 587.33, duration: 0.56, type: "sine", gain: 0.18, delay: 0.28 });
+      this._tone({ freq: 1174.66, duration: 0.56, type: "sine", gain: 0.16, delay: 0.30 });
     }
   };
 

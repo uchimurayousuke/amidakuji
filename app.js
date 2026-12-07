@@ -242,6 +242,18 @@
   var manualHint = document.getElementById("manual-hint");
   var idleTip = document.getElementById("idle-tip");
 
+  // Mode Switcher DOM
+  var activeGame = "amidakuji";
+  var tabAmidakuji = document.getElementById("tab-amidakuji");
+  var tabQuiz = document.getElementById("tab-quiz");
+  var actionsAmidakuji = document.getElementById("actions-amidakuji");
+  var actionsQuiz = document.getElementById("actions-quiz");
+  var quizProgressBadge = document.getElementById("quiz-progress-badge");
+  var amidakujiStage = document.getElementById("amidakuji-stage");
+  var quizStage = document.getElementById("quiz-stage");
+  var modalQuizSetup = document.getElementById("modal-quiz-setup");
+  var modalQuizList = document.getElementById("modal-quiz-list");
+
   // Setup Modal DOM
   var modalSetup = document.getElementById("modal-setup");
   var inputNames = document.getElementById("input-names");
@@ -622,11 +634,73 @@
     state.lastRaf = ts;
     state.globalTime += dt;
 
-    if (state.mode !== "idle") {
-      processRunFrame(dt);
+    if (activeGame === "amidakuji") {
+      if (state.mode !== "idle") {
+        processRunFrame(dt);
+      }
+      renderCurrentFrame();
     }
-    renderCurrentFrame();
     requestAnimationFrame(tick);
+  }
+
+  function switchGame(gameName, updateHash) {
+    var nextGame = gameName === "quiz" ? "quiz" : "amidakuji";
+    if (activeGame === nextGame) return;
+
+    if (activeGame === "amidakuji") {
+      if (state.mode !== "idle") {
+        finishCelebration();
+      }
+      state.manualAddMode = false;
+      state.hoverRung = null;
+      closeSetupModal();
+      closeResultsModal();
+      if (window.PrizeShowcase && window.PrizeShowcase.isOpen()) {
+        window.PrizeShowcase.close();
+      }
+    } else if (window.MatsuriQuiz) {
+      window.MatsuriQuiz.deactivate();
+    }
+
+    activeGame = nextGame;
+    var isQuiz = activeGame === "quiz";
+
+    if (tabAmidakuji) {
+      tabAmidakuji.classList.toggle("is-active", !isQuiz);
+      tabAmidakuji.setAttribute("aria-selected", !isQuiz ? "true" : "false");
+    }
+    if (tabQuiz) {
+      tabQuiz.classList.toggle("is-active", isQuiz);
+      tabQuiz.setAttribute("aria-selected", isQuiz ? "true" : "false");
+    }
+    if (actionsAmidakuji) actionsAmidakuji.classList.toggle("hidden", isQuiz);
+    if (actionsQuiz) actionsQuiz.classList.toggle("hidden", !isQuiz);
+    if (elProgress) elProgress.classList.toggle("hidden", isQuiz);
+    if (quizProgressBadge) quizProgressBadge.classList.toggle("hidden", !isQuiz);
+    if (amidakujiStage) amidakujiStage.classList.toggle("hidden", isQuiz);
+    if (quizStage) quizStage.classList.toggle("hidden", !isQuiz);
+
+    document.title = isQuiz ? "年末ジャンボ 〇×クイズ" : "年末ジャンボあみだくじ";
+
+    if (updateHash !== false) {
+      var nextHash = isQuiz ? "#quiz" : "#amidakuji";
+      if (window.history && typeof window.history.replaceState === "function") {
+        try {
+          window.history.replaceState(null, "", nextHash);
+        } catch (e) {
+          window.location.hash = nextHash;
+        }
+      } else {
+        window.location.hash = nextHash;
+      }
+    }
+
+    if (isQuiz) {
+      if (window.MatsuriQuiz) window.MatsuriQuiz.activate();
+    } else {
+      updateUIState();
+      renderCurrentFrame();
+    }
   }
 
   // --- Modals & Forms ---
@@ -806,6 +880,7 @@
   });
 
   btnSound.addEventListener("click", function () {
+    btnSound.blur();
     if (!sound.isUnlocked()) {
       sound.setMuted(false);
       sound.unlock().then(updateUIState);
@@ -816,12 +891,27 @@
   });
 
   btnFullscreen.addEventListener("click", function () {
+    btnFullscreen.blur();
     if (!document.fullscreenElement) {
       document.documentElement.requestFullscreen().catch(function () {});
     } else {
       document.exitFullscreen().catch(function () {});
     }
   });
+
+  if (tabAmidakuji) {
+    tabAmidakuji.addEventListener("click", function () {
+      tabAmidakuji.blur();
+      switchGame("amidakuji");
+    });
+  }
+
+  if (tabQuiz) {
+    tabQuiz.addEventListener("click", function () {
+      tabQuiz.blur();
+      switchGame("quiz");
+    });
+  }
 
   btnGoalContinue.addEventListener("click", finishCelebration);
 
@@ -980,6 +1070,31 @@
       return;
     }
 
+    var quizModalOpen =
+      (modalQuizSetup && !modalQuizSetup.classList.contains("hidden")) ||
+      (modalQuizList && !modalQuizList.classList.contains("hidden"));
+    var amidakujiModalOpen =
+      !modalSetup.classList.contains("hidden") ||
+      !modalResults.classList.contains("hidden");
+
+    if (!quizModalOpen && !amidakujiModalOpen) {
+      if (ev.key === "m" || ev.key === "M") {
+        btnSound.click();
+        return;
+      }
+      if (ev.key === "f" || ev.key === "F") {
+        btnFullscreen.click();
+        return;
+      }
+    }
+
+    if (activeGame === "quiz") {
+      if (window.MatsuriQuiz) {
+        window.MatsuriQuiz.handleKeydown(ev);
+      }
+      return;
+    }
+
     if (ev.key === "Escape") {
       closeSetupModal();
       closeResultsModal();
@@ -990,7 +1105,7 @@
       return;
     }
 
-    if (!modalSetup.classList.contains("hidden") || !modalResults.classList.contains("hidden")) {
+    if (amidakujiModalOpen) {
       return;
     }
 
@@ -1004,10 +1119,6 @@
       }
     } else if (ev.key === "p" || ev.key === "P") {
       if (state.mode === "idle") btnShowcase.click();
-    } else if (ev.key === "m" || ev.key === "M") {
-      btnSound.click();
-    } else if (ev.key === "f" || ev.key === "F") {
-      btnFullscreen.click();
     }
   });
 
@@ -1017,6 +1128,28 @@
   } else {
     updateUIState();
   }
-  renderCurrentFrame();
+
+  if (window.MatsuriQuiz) {
+    window.MatsuriQuiz.init({
+      sound: sound,
+      onSwitchToAmidakuji: function () { switchGame("amidakuji"); },
+      onSoundStateChange: updateUIState
+    });
+  }
+
+  if (window.location.hash === "#quiz") {
+    switchGame("quiz", false);
+  } else {
+    renderCurrentFrame();
+  }
+
+  window.addEventListener("hashchange", function () {
+    if (window.location.hash === "#quiz") {
+      switchGame("quiz", false);
+    } else if (window.location.hash === "#amidakuji" || window.location.hash === "") {
+      switchGame("amidakuji", false);
+    }
+  });
+
   requestAnimationFrame(tick);
 })();
