@@ -1078,6 +1078,10 @@
       !modalResults.classList.contains("hidden");
 
     if (!quizModalOpen && !amidakujiModalOpen) {
+      if (ev.key === "c" || ev.key === "C") {
+        if (window.DisplayTone) window.DisplayTone.toggle();
+        return;
+      }
       if (ev.key === "m" || ev.key === "M") {
         btnSound.click();
         return;
@@ -1088,8 +1092,17 @@
       }
     }
 
+    if (ev.key === "Escape" && window.DisplayTone && window.DisplayTone.isOpen() && !quizModalOpen && !amidakujiModalOpen) {
+      window.DisplayTone.close();
+      return;
+    }
+
     if (activeGame === "quiz") {
-      if (window.MatsuriQuiz) {
+      if (window.DisplayTone) {
+    window.DisplayTone.init();
+  }
+
+  if (window.MatsuriQuiz) {
         window.MatsuriQuiz.handleKeydown(ev);
       }
       return;
@@ -1127,6 +1140,10 @@
     rebuildLadder();
   } else {
     updateUIState();
+  }
+
+  if (window.DisplayTone) {
+    window.DisplayTone.init();
   }
 
   if (window.MatsuriQuiz) {

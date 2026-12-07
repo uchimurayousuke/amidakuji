@@ -67,6 +67,9 @@
           </button>
         </div>
 
+        <button id="btn-display" class="btn" type="button" title="プロジェクター投影の濃淡・色合いを調整 (C)">
+          🎨 色合い
+        </button>
         <button id="btn-sound" class="btn" type="button" title="BGM・効果音 ON/OFF (M)">
           🔊 音声ON
         </button>
@@ -500,12 +503,70 @@
     </div>
   </div>
 
+  <!-- Display Tone Floating Panel -->
+  <aside class="display-popover hidden" id="display-popover" role="dialog" aria-label="スクリーン濃淡・色合い調整">
+    <div class="display-popover-head">
+      <span>🎨 スクリーン濃淡・色合い</span>
+      <button id="btn-close-display" class="modal-close" type="button" aria-label="閉じる">✕</button>
+    </div>
+
+    <div class="display-popover-body">
+      <div class="tone-presets">
+        <button type="button" class="btn btn-sm tone-preset-btn" data-preset="standard">標準</button>
+        <button type="button" class="btn btn-sm tone-preset-btn" data-preset="bright_room">☀ 明るい会場</button>
+        <button type="button" class="btn btn-sm tone-preset-btn" data-preset="vivid">💪 くっきり濃め</button>
+        <button type="button" class="btn btn-sm tone-preset-btn" data-preset="dark_room">🌙 暗い会場</button>
+        <button type="button" class="btn btn-sm tone-preset-btn" data-preset="soft">☁ やわらかめ</button>
+      </div>
+
+      <div class="tone-sliders">
+        <label class="tone-slider-row">
+          <div class="tone-slider-meta">
+            <span>濃淡（コントラスト）</span>
+            <span class="tone-val" id="tone-contrast-val">100%</span>
+          </div>
+          <input type="range" id="tone-contrast" min="70" max="160" step="1" value="100" />
+        </label>
+
+        <label class="tone-slider-row">
+          <div class="tone-slider-meta">
+            <span>明るさ</span>
+            <span class="tone-val" id="tone-brightness-val">100%</span>
+          </div>
+          <input type="range" id="tone-brightness" min="65" max="135" step="1" value="100" />
+        </label>
+
+        <label class="tone-slider-row">
+          <div class="tone-slider-meta">
+            <span>色の濃さ（彩度）</span>
+            <span class="tone-val" id="tone-saturate-val">100%</span>
+          </div>
+          <input type="range" id="tone-saturate" min="50" max="170" step="1" value="100" />
+        </label>
+
+        <label class="tone-slider-row">
+          <div class="tone-slider-meta">
+            <span>温かみ（青白さ補正）</span>
+            <span class="tone-val" id="tone-sepia-val">0%</span>
+          </div>
+          <input type="range" id="tone-sepia" min="0" max="35" step="1" value="0" />
+        </label>
+      </div>
+    </div>
+
+    <div class="display-popover-foot">
+      <span class="tone-note">※ 投影ステージのみ変化（自動保存）</span>
+      <button id="btn-reset-display" class="btn btn-sm" type="button">↺ 標準に戻す</button>
+    </div>
+  </aside>
+
   <script src="nobilkun.js"></script>
   <script src="sound.js"></script>
   <script src="ladder.js"></script>
   <script src="renderer.js"></script>
   <script src="prize_showcase.js"></script>
   <script src="quiz.js"></script>
+  <script src="display_tone.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
