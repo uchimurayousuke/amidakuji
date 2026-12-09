@@ -1947,3 +1947,82 @@ textarea:focus {
   color: #472c16;
   border-color: #d6b37c;
 }
+
+/* Quiz Excel Import Box & Toast */
+.quiz-excel-box {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 2px dashed #d6b37c;
+  background: #fdf8ee;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.quiz-excel-box.is-dragover {
+  border-color: #d92b2b;
+  background: #fef2f2;
+}
+
+.quiz-excel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.modal-body .quiz-excel-btn {
+  background: linear-gradient(135deg, #ffd859 0%, #f59e0b 100%);
+  color: #2b1808;
+  border-color: #d97706;
+}
+
+.modal-body .quiz-excel-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #ffe27a 0%, #fbbf24 100%);
+}
+
+.quiz-excel-hint {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: #57412b;
+}
+
+.quiz-import-status {
+  margin: 8px 0 0;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.quiz-import-status.is-ok {
+  background: #dcfce7;
+  border: 1px solid #86efac;
+  color: #166534;
+}
+
+.quiz-import-status.is-err {
+  background: #fee2e2;
+  border: 1px solid #fca5a5;
+  color: #991b1b;
+}
+
+.quiz-toast {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: rgba(38, 27, 18, 0.92);
+  border: 2px solid #f5b942;
+  color: #fffbeb;
+  font-size: 13.5px;
+  font-weight: 800;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  white-space: nowrap;
+  max-width: 90%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

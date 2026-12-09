@@ -64,6 +64,9 @@
           <button id="btn-quiz-list" class="btn" type="button" title="問題一覧と答えを確認・ジャンプ">
             📋 問題一覧
           </button>
+          <button id="btn-quiz-toolbar-import" class="btn" type="button" title="ローカルのExcel(.xlsx)やCSVから問題を読み込む">
+            📂 Excel読込
+          </button>
           <button id="btn-quiz-setup" class="btn" type="button" title="クイズの問題・タイマー・演出を設定">
             ⚙ クイズ設定
           </button>
@@ -239,6 +242,7 @@
         </div>
 
         <canvas id="quiz-fx-canvas" width="1280" height="720"></canvas>
+        <div class="quiz-toast hidden" id="quiz-toast" role="status" aria-live="polite"></div>
       </div>
     </main>
   </div>
@@ -470,6 +474,16 @@
           </div>
         </div>
 
+        <div class="quiz-excel-box" id="quiz-excel-dropzone">
+          <div class="quiz-excel-actions">
+            <button id="btn-quiz-import-excel" class="btn btn-sm quiz-excel-btn" type="button">📂 Excelファイルを選択 (.xlsx / .csv)</button>
+            <button id="btn-quiz-download-template" class="btn btn-sm" type="button">⬇ Excelひな形をダウンロード</button>
+            <input type="file" id="input-quiz-excel-file" accept=".xlsx,.csv,.tsv,.xls" class="hidden" />
+          </div>
+          <p class="quiz-excel-hint">※ ファイルをここへドラッグ＆ドロップしても読み込めます（列例：<code>問題文 | 答え | 解説 | ジャンル</code>）</p>
+          <p class="quiz-import-status hidden" id="quiz-import-status"></p>
+        </div>
+
         <div class="quiz-editor-bar">
           <div class="quiz-editor-tabs">
             <button id="tab-quiz-editor-list" class="btn btn-sm is-active" type="button">📝 リストで編集</button>
@@ -606,6 +620,7 @@
   <script src="ladder.js"></script>
   <script src="renderer.js"></script>
   <script src="prize_showcase.js"></script>
+  <script src="quiz_excel.js"></script>
   <script src="quiz.js"></script>
   <script src="display_tone.js"></script>
   <script src="app.js"></script>

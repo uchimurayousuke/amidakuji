@@ -99,7 +99,9 @@
     confettiMode: "none", // "none" | "answer" | "finale"
     confettiAnswerIsMaru: true,
     editorMode: "list", // "list" | "bulk"
-    draftQuestions: []
+    draftQuestions: [],
+    excelImportMode: "draft", // "draft" | "apply"
+    toastTimer: null
   };
 
   var config = {
@@ -126,8 +128,11 @@
   }
 
   function normalizeAnswer(val) {
+    if (window.QuizExcel && typeof window.QuizExcel.normalizeAnswer === "function") {
+      return window.QuizExcel.normalizeAnswer(val);
+    }
     var s = String(val || "").trim().toUpperCase();
-    if (s === "×" || s === "X" || s === "FALSE" || s === "NO" || s === "バツ" || s === "ばつ" || s === "✕" || s === "✖") {
+    if (s === "×" || s === "X" || s === "Ｘ" || s === "FALSE" || s === "NO" || s === "バツ" || s === "ばつ" || s === "✕" || s === "✖" || s === "❌") {
       return "×";
     }
     return "〇";
@@ -266,7 +271,9 @@
     els.btnTimerToggle = document.getElementById("btn-quiz-timer-toggle");
     els.btnReplay = document.getElementById("btn-quiz-replay");
     els.btnList = document.getElementById("btn-quiz-list");
+    els.btnToolbarImport = document.getElementById("btn-quiz-toolbar-import");
     els.btnSetup = document.getElementById("btn-quiz-setup");
+    els.quizToast = document.getElementById("quiz-toast");
 
     // Stage views
     els.viewTitle = document.getElementById("quiz-view-title");
@@ -332,6 +339,11 @@
     els.inputBulk = document.getElementById("input-quiz-bulk");
     els.btnShuffle = document.getElementById("btn-quiz-shuffle");
     els.btnLoadSample = document.getElementById("btn-quiz-load-sample");
+    els.btnImportExcel = document.getElementById("btn-quiz-import-excel");
+    els.btnDownloadTemplate = document.getElementById("btn-quiz-download-template");
+    els.inputExcelFile = document.getElementById("input-quiz-excel-file");
+    els.excelDropzone = document.getElementById("quiz-excel-dropzone");
+    els.importStatus = document.getElementById("quiz-import-status");
 
     // List modal
     els.modalList = document.getElementById("modal-quiz-list");
@@ -1243,6 +1255,7 @@
     if (els.listPanel) els.listPanel.classList.remove("hidden");
     if (els.bulkPanel) els.bulkPanel.classList.add("hidden");
     if (els.inputBulk) els.inputBulk.value = questionsToBulkText(state.draftQuestions);
+    setImportStatus("", false);
 
     renderEditorRows();
     if (els.modalSetup) els.modalSetup.classList.remove("hidden");
@@ -1280,6 +1293,78 @@
     closeModals();
     saveToStorage();
     renderUI();
+  }
+
+  function setImportStatus(msg, isError) {
+    if (!els.importStatus) return;
+    if (!msg) {
+      els.importStatus.textContent = "";
+      els.importStatus.className = "quiz-import-status hidden";
+      return;
+    }
+    els.importStatus.textContent = msg;
+    els.importStatus.className = "quiz-import-status " + (isError ? "is-err" : "is-ok");
+  }
+
+  function showToast(msg) {
+    if (!els.quizToast) return;
+    if (state.toastTimer) {
+      clearTimeout(state.toastTimer);
+      state.toastTimer = null;
+    }
+    els.quizToast.textContent = msg;
+    els.quizToast.classList.remove("hidden");
+    state.toastTimer = setTimeout(function () {
+      if (els.quizToast) els.quizToast.classList.add("hidden");
+      state.toastTimer = null;
+    }, 4200);
+  }
+
+  function triggerExcelPicker(mode) {
+    state.excelImportMode = mode === "apply" ? "apply" : "draft";
+    if (els.inputExcelFile) {
+      els.inputExcelFile.value = "";
+      els.inputExcelFile.click();
+    }
+  }
+
+  function handleExcelFileSelected(file, mode) {
+    if (!file || !window.QuizExcel) return;
+    var effectiveMode = mode === "apply" ? "apply" : "draft";
+    window.QuizExcel.parseFile(file).then(function (res) {
+      var imported = cloneQuestions(res.questions);
+      if (!imported.length) {
+        throw new Error("読み込める問題がありませんでした。");
+      }
+      var skipNote = res.skippedRows > 0 ? ("（空行 " + res.skippedRows + "行を除外）") : "";
+      if (effectiveMode === "apply") {
+        stopDrumrollSound();
+        state.questions = imported;
+        state.currentIndex = 0;
+        state.revealedMap = {};
+        state.phase = "title";
+        state.phaseTime = 0;
+        state.timerPaused = false;
+        state.confettiMode = "none";
+        state.thinkingRemaining = state.options.thinkingSeconds;
+        saveToStorage();
+        renderUI();
+        showToast("✔ 「" + file.name + "」（" + res.sheetName + "）から " + imported.length + "問を読み込みました！" + skipNote);
+      } else {
+        state.draftQuestions = imported;
+        if (els.inputBulk) els.inputBulk.value = questionsToBulkText(imported);
+        renderEditorRows();
+        updateSetupCount();
+        setImportStatus("✔ 「" + file.name + "」（" + res.sheetName + "）から " + imported.length + "問を読み込みました" + skipNote + "。「この内容で保存する」で反映されます。", false);
+      }
+    }).catch(function (err) {
+      var msg = (err && err.message) ? err.message : "Excelファイルの読み込みに失敗しました。";
+      if (effectiveMode === "apply") {
+        alert(msg);
+      } else {
+        setImportStatus("✖ " + msg, true);
+      }
+    });
   }
 
   // --- Question List Modal ---
@@ -1427,6 +1512,12 @@
         openListModal();
       });
     }
+    if (els.btnToolbarImport) {
+      els.btnToolbarImport.addEventListener("click", function () {
+        blurActiveButton();
+        triggerExcelPicker("apply");
+      });
+    }
     if (els.btnSetup) {
       els.btnSetup.addEventListener("click", function () {
         blurActiveButton();
@@ -1500,8 +1591,43 @@
         state.draftQuestions = cloneQuestions(DEFAULT_QUESTIONS);
         if (els.inputTitle) els.inputTitle.value = DEFAULT_OPTIONS.title;
         if (els.inputBulk) els.inputBulk.value = questionsToBulkText(state.draftQuestions);
+        setImportStatus("", false);
         renderEditorRows();
         updateSetupCount();
+      });
+    }
+    if (els.btnImportExcel) {
+      els.btnImportExcel.addEventListener("click", function () {
+        triggerExcelPicker("draft");
+      });
+    }
+    if (els.btnDownloadTemplate) {
+      els.btnDownloadTemplate.addEventListener("click", function () {
+        if (window.QuizExcel && typeof window.QuizExcel.downloadTemplate === "function") {
+          window.QuizExcel.downloadTemplate(DEFAULT_QUESTIONS.slice(0, 3), "marubatsu_quiz_template.xlsx");
+        }
+      });
+    }
+    if (els.inputExcelFile) {
+      els.inputExcelFile.addEventListener("change", function () {
+        var file = els.inputExcelFile.files && els.inputExcelFile.files[0];
+        els.inputExcelFile.value = "";
+        if (file) handleExcelFileSelected(file, state.excelImportMode);
+      });
+    }
+    if (els.excelDropzone) {
+      els.excelDropzone.addEventListener("dragover", function (ev) {
+        ev.preventDefault();
+        els.excelDropzone.classList.add("is-dragover");
+      });
+      els.excelDropzone.addEventListener("dragleave", function () {
+        els.excelDropzone.classList.remove("is-dragover");
+      });
+      els.excelDropzone.addEventListener("drop", function (ev) {
+        ev.preventDefault();
+        els.excelDropzone.classList.remove("is-dragover");
+        var file = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+        if (file) handleExcelFileSelected(file, "draft");
       });
     }
     if (els.btnResetProgress) {
