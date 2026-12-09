@@ -1599,10 +1599,224 @@ textarea:focus {
 }
 
 /* Display Tone Filter (only applied to projection stage & showcase card) */
+#home-stage,
 #amidakuji-stage,
 #quiz-stage,
 #showcase-overlay .showcase-shell {
   filter: var(--stage-filter, none);
+}
+
+/* Home Stage (Game Selection Landing Screen) */
+.home-stage {
+  position: relative;
+}
+
+#home-bg-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+}
+
+.home-ui-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  container-type: size;
+  color: var(--text-dark);
+  padding: 9.5cqh 5cqw 3.8cqh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+}
+
+.home-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1cqh;
+}
+
+.home-kicker {
+  display: inline-block;
+  padding: 0.65cqh 2cqw;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #b91c1c 0%, #d92b2b 100%);
+  border: 0.32cqh solid #f5b942;
+  color: #fffbeb;
+  font-size: 2.3cqh;
+  font-weight: 900;
+  box-shadow: 0 0.4cqh 1.2cqh rgba(185, 28, 28, 0.25);
+}
+
+.home-heading {
+  margin: 0;
+  font-size: 6.4cqh;
+  font-weight: 900;
+  line-height: 1.15;
+  color: #7a1414;
+  text-shadow: 0 0.35cqh 0 rgba(255, 255, 255, 0.92);
+}
+
+.home-sub {
+  margin: 0;
+  font-size: 2.6cqh;
+  font-weight: 800;
+  color: #57412b;
+}
+
+.home-cards-grid {
+  width: 100%;
+  max-width: 74cqw;
+  margin-left: 5cqw;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3cqw;
+}
+
+.home-game-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5cqh;
+  padding: 3.4cqh 2.6cqw;
+  border-radius: 2.6cqh;
+  border: 0.45cqh solid #e3b458;
+  background: rgba(255, 253, 248, 0.96);
+  color: var(--text-dark);
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 1.1cqh 2.8cqh rgba(71, 44, 22, 0.16);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.home-game-card:hover,
+.home-game-card:focus-visible {
+  outline: none;
+  transform: translateY(-0.7cqh) scale(1.02);
+  border-color: #d92b2b;
+  box-shadow: 0 0 0 0.55cqh rgba(245, 185, 66, 0.55), 0 1.6cqh 3.6cqh rgba(122, 20, 20, 0.24);
+}
+
+.home-game-card:active {
+  transform: translateY(-0.15cqh) scale(0.99);
+}
+
+.home-game-card.is-amidakuji {
+  border-top: 1.2cqh solid #d92b2b;
+}
+
+.home-game-card.is-quiz {
+  border-top: 1.2cqh solid #2563eb;
+}
+
+.home-card-visual {
+  height: 11.5cqh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.home-amidakuji-icon {
+  font-size: 9.2cqh;
+  line-height: 1;
+}
+
+.home-quiz-medallions {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.1cqw;
+}
+
+.home-mini-medal {
+  width: 9.2cqh;
+  height: 9.2cqh;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 5.4cqh;
+  font-weight: 900;
+  color: #ffffff;
+  border: 0.42cqh solid #f5b942;
+  box-shadow: 0 0.5cqh 1.2cqh rgba(0, 0, 0, 0.2);
+}
+
+.home-mini-medal.is-maru {
+  background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+}
+
+.home-mini-medal.is-batu {
+  background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+}
+
+.home-card-title {
+  margin: 0;
+  font-size: 4.5cqh;
+  font-weight: 900;
+  color: #7a1414;
+}
+
+.home-game-card.is-quiz .home-card-title {
+  color: #1e3a8a;
+}
+
+.home-card-desc {
+  margin: 0;
+  font-size: 2.35cqh;
+  font-weight: 700;
+  color: #57412b;
+}
+
+.home-card-meta {
+  padding: 0.55cqh 1.4cqw;
+  border-radius: 999px;
+  background: #fef3c7;
+  border: 0.25cqh solid #e3b458;
+  color: #78350f;
+  font-size: 2.1cqh;
+  font-weight: 800;
+}
+
+.home-card-cta {
+  margin-top: 0.5cqh;
+  padding: 1.2cqh 2.6cqw;
+  border-radius: 999px;
+  border: 0.3cqh solid #ffffff;
+  background: linear-gradient(135deg, #ffd859 0%, #f59e0b 100%);
+  color: #2b1808;
+  font-size: 2.4cqh;
+  font-weight: 900;
+  box-shadow: 0 0.5cqh 1.4cqh rgba(0, 0, 0, 0.16);
+}
+
+.home-game-card.is-amidakuji .home-card-cta {
+  background: linear-gradient(135deg, #d92b2b 0%, #f59e0b 100%);
+  color: #ffffff;
+}
+
+.home-game-card.is-quiz .home-card-cta {
+  background: linear-gradient(135deg, #2563eb 0%, #d92b2b 100%);
+  color: #ffffff;
+}
+
+.home-hint {
+  margin: 0;
+  padding: 0.65cqh 1.8cqw;
+  border-radius: 999px;
+  background: rgba(38, 27, 18, 0.84);
+  border: 0.22cqh solid rgba(245, 185, 66, 0.65);
+  color: #ffe8a3;
+  font-size: 2.05cqh;
+  font-weight: 700;
 }
 
 #btn-display {

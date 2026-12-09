@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>年末ジャンボあみだくじ</title>
+  <title>年末ジャンボ イベントゲーム会場</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -11,15 +11,17 @@
     <header class="host-bar" id="host-bar">
       <div class="brand-group">
         <div class="mode-switcher" role="tablist" aria-label="ゲームモード切替">
-          <button id="tab-amidakuji" class="mode-tab is-active" type="button" role="tab" aria-selected="true">🎋 あみだくじ</button>
+          <button id="tab-home" class="mode-tab is-active" type="button" role="tab" aria-selected="true">🏠 トップ</button>
+          <button id="tab-amidakuji" class="mode-tab" type="button" role="tab" aria-selected="false">🎋 あみだくじ</button>
           <button id="tab-quiz" class="mode-tab" type="button" role="tab" aria-selected="false">⭕❌ 〇×クイズ</button>
         </div>
-        <span class="progress-badge" id="progress-badge">残り 18 / 18名</span>
+        <span class="progress-badge" id="home-badge">🎉 ゲーム選択</span>
+        <span class="progress-badge hidden" id="progress-badge">残り 18 / 18名</span>
         <span class="progress-badge hidden" id="quiz-progress-badge">待機中・全 10 問</span>
       </div>
 
       <div class="toolbar-actions">
-        <div class="mode-actions" id="actions-amidakuji">
+        <div class="mode-actions hidden" id="actions-amidakuji">
           <button id="btn-showcase" class="btn" type="button" title="景品を1つずつ発表する (P)">
             🎁 景品発表
           </button>
@@ -80,7 +82,46 @@
     </header>
 
     <main class="stage-wrap" id="stage-wrap">
-      <div class="canvas-box" id="amidakuji-stage">
+      <div class="canvas-box home-stage" id="home-stage">
+        <canvas id="home-bg-canvas" width="1280" height="720"></canvas>
+
+        <div class="home-ui-layer">
+          <div class="home-header">
+            <span class="home-kicker">🎊 イベント特別企画 🎊</span>
+            <h1 class="home-heading">イベントゲーム会場</h1>
+            <p class="home-sub">プレイするゲームを選んでください</p>
+          </div>
+
+          <div class="home-cards-grid">
+            <button type="button" class="home-game-card is-amidakuji" id="btn-home-amidakuji">
+              <div class="home-card-visual" aria-hidden="true">
+                <span class="home-amidakuji-icon">🎋</span>
+              </div>
+              <h2 class="home-card-title">あみだくじ</h2>
+              <p class="home-card-desc">景品発表・ドキドキ抽選レース！</p>
+              <span class="home-card-meta" id="home-amidakuji-meta">参加者 18名・残り 18名</span>
+              <span class="home-card-cta">▶ あみだくじを開く (1)</span>
+            </button>
+
+            <button type="button" class="home-game-card is-quiz" id="btn-home-quiz">
+              <div class="home-card-visual" aria-hidden="true">
+                <span class="home-quiz-medallions">
+                  <span class="home-mini-medal is-maru">〇</span>
+                  <span class="home-mini-medal is-batu">×</span>
+                </span>
+              </div>
+              <h2 class="home-card-title">〇×クイズ</h2>
+              <p class="home-card-desc">みんなで盛り上がる二択クイズ大会！</p>
+              <span class="home-card-meta" id="home-quiz-meta">全 10 問・シンキング 10秒</span>
+              <span class="home-card-cta">▶ 〇×クイズを開く (2)</span>
+            </button>
+          </div>
+
+          <p class="home-hint">💡 キーボード「1」であみだくじ、「2」で〇×クイズ、「F」で全画面表示</p>
+        </div>
+      </div>
+
+      <div class="canvas-box hidden" id="amidakuji-stage">
         <canvas id="stage-canvas" width="1280" height="720"></canvas>
 
         <div class="floating-hint hidden" id="manual-hint">

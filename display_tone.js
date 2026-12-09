@@ -285,6 +285,7 @@
     isOpen: isOpen,
     applyPreset: applyPreset,
     reset: reset,
-    getSettings: getSettings
+    getSettings: getSettings,
+    reposition: positionPopover
   };
 })();

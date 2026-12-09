@@ -1618,11 +1618,20 @@
     }
   }
 
+  function getSummary() {
+    return {
+      title: state.title,
+      count: state.questions.length,
+      thinkingSeconds: state.options.thinkingSeconds
+    };
+  }
+
   window.MatsuriQuiz = {
     init: init,
     activate: activate,
     deactivate: deactivate,
     isActive: isActive,
-    handleKeydown: handleKeydown
+    handleKeydown: handleKeydown,
+    getSummary: getSummary
   };
 })();
