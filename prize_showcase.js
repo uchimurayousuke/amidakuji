@@ -6,7 +6,8 @@
   var FONT_FAMILY = "'Yu Gothic UI', 'Meiryo', 'Hiragino Kaku Gothic ProN', sans-serif";
   var DB_NAME = "amidakuji_showcase_media_v1";
   var STORE_NAME = "prizes";
-  var OPENING_DURATION = 1.4;
+  var OPENING_DURATION = 1.45;
+  var OPENING_GRAB_DELAY = 0.15;
 
   function parsePrizeEntry(rawText, laneIndex) {
     var raw = String(rawText || "").trim();
@@ -416,30 +417,30 @@
     var item = state.items[state.currentIndex];
 
     if (sceneName === "closed") {
-      state.nobilX = 590;
+      state.nobilX = 594;
       if (window.NobilkunAnim && state.nobilAnim) {
         window.NobilkunAnim.updateAnimState(state.nobilAnim, 0, "intro", false, 0, 1, true);
       }
     } else if (sceneName === "opening") {
-      state.nobilX = 590;
+      state.nobilX = 594;
       unlockSound();
       if (snd && typeof snd.playShowcaseCurtainOpen === "function") {
         snd.playShowcaseCurtainOpen();
       }
     } else if (sceneName === "title") {
-      state.nobilX = 1065;
+      state.nobilX = 1098;
       unlockSound();
       if (snd && typeof snd.playShowcaseTitlePop === "function") {
         snd.playShowcaseTitlePop();
       }
     } else if (sceneName === "spotlight") {
-      state.nobilX = 1065;
+      state.nobilX = 1098;
       unlockSound();
       if (snd && typeof snd.startShowcaseDrumroll === "function") {
         snd.startShowcaseDrumroll();
       }
     } else if (sceneName === "reveal") {
-      state.nobilX = 1065;
+      state.nobilX = 1085;
       if (item) {
         item.revealed = true;
       }
@@ -615,11 +616,37 @@
     }
   }
 
-  function drawPleatedCurtainPanel(ctx, x, y, w, h, pleatCount, flipShadow) {
+  function getCurtainMetrics(openProgress) {
+    var p = clamp01(openProgress);
+    var closedHalf = W / 2 + 4;
+    var restWidth = 140;
+    var slideDist = closedHalf - restWidth;
+    var leftOffset = -slideDist * p;
+    var rightX = W / 2 - 4 + slideDist * p;
+    return {
+      closedHalf: closedHalf,
+      restWidth: restWidth,
+      slideDist: slideDist,
+      leftOffset: leftOffset,
+      rightX: rightX
+    };
+  }
+
+  function drawPleatedCurtainPanel(ctx, x, y, w, h, pleatCount, flipShadow, pullBend) {
     if (w <= 1) return;
     ctx.save();
     ctx.beginPath();
-    ctx.rect(x, y, w, h);
+    if (flipShadow && pullBend > 0.5) {
+      // Slightly curve the lower inner edge inward where Nobilkun pulls the curtain
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + w, y);
+      ctx.lineTo(x + w, y + h);
+      ctx.lineTo(x, y + h);
+      ctx.quadraticCurveTo(x - pullBend, y + h - 55, x, y + h - 180);
+      ctx.closePath();
+    } else {
+      ctx.rect(x, y, w, h);
+    }
     ctx.clip();
 
     var pw = w / pleatCount;
@@ -632,7 +659,7 @@
       g.addColorStop(0.82, "#991b1b");
       g.addColorStop(1, "#5c070c");
       ctx.fillStyle = g;
-      ctx.fillRect(px, y, pw + 1, h);
+      ctx.fillRect(px - 20, y, pw + 22, h);
     }
 
     // Bottom hem shadow & golden trim
@@ -640,10 +667,10 @@
     hem.addColorStop(0, "rgba(0, 0, 0, 0)");
     hem.addColorStop(1, "rgba(25, 2, 4, 0.55)");
     ctx.fillStyle = hem;
-    ctx.fillRect(x, y + h - 42, w, 42);
+    ctx.fillRect(x - 20, y + h - 42, w + 20, 42);
 
     ctx.fillStyle = "#e6a825";
-    ctx.fillRect(x, y + h - 6, w, 4);
+    ctx.fillRect(x - 20, y + h - 6, w + 20, 4);
 
     // Inner edge highlight/shadow
     var edgeX = flipShadow ? x : (x + w - 12);
@@ -661,16 +688,13 @@
     ctx.restore();
   }
 
-  function drawSideCurtains(ctx, openProgress) {
-    var p = clamp01(openProgress);
-    var closedHalf = W / 2 + 4;
-    var restWidth = 122;
-    var slideDist = closedHalf - restWidth;
-    var leftOffset = -slideDist * p;
-    var rightX = W / 2 - 4 + slideDist * p;
+  function drawSideCurtains(ctx, openProgress, isPulling) {
+    var cm = getCurtainMetrics(openProgress);
+    var pullBend = isPulling ? Math.sin(clamp01(openProgress) * Math.PI) * 16 : 0;
 
-    drawPleatedCurtainPanel(ctx, leftOffset, 58, closedHalf, 540, 9, false);
-    drawPleatedCurtainPanel(ctx, rightX, 58, closedHalf, 540, 9, true);
+    // Extend top to y=14 (behind top valance & gold trim) so there is zero gap above curtains
+    drawPleatedCurtainPanel(ctx, cm.leftOffset, 14, cm.closedHalf, 584, 9, false, 0);
+    drawPleatedCurtainPanel(ctx, cm.rightX, 14, cm.closedHalf, 584, 9, true, pullBend);
   }
 
   function drawGoldTassel(ctx, x, y, sway) {
@@ -723,6 +747,13 @@
   }
 
   function drawTopValanceAndTassels(ctx, t) {
+    // Solid crimson backing strip across the very top so no sky shows between swag curves
+    var topBack = ctx.createLinearGradient(0, 0, 0, 26);
+    topBack.addColorStop(0, "#4a060a");
+    topBack.addColorStop(1, "#7c0d14");
+    ctx.fillStyle = topBack;
+    ctx.fillRect(0, 0, W, 26);
+
     // 3-swag top valance (matches Canva EAGqZX81ZCY front fixed red drapes)
     var swags = [
       { x1: -20, x2: 420, depth: 92 },
@@ -1009,8 +1040,29 @@
     var boxW = 570;
     var boxH = 365;
 
-    // 1. Draw the prize image brightly in the center
-    drawPrizeVisualFrame(ctx, boxX, boxY, boxW, boxH, item, idx, true);
+    // Smooth fade timeline:
+    // 0.00-0.65s: theater fades smoothly to dark (0 -> 0.95)
+    // 0.12-0.54s: prize image fades in behind the darkening veil
+    // 0.42-0.92s: 2 spotlights, light cones, and bottom banner fade on
+    var darkP = easeInOutCubic(clamp01(sceneTime / 0.65));
+    var prizeAlpha = easeInOutCubic(clamp01((sceneTime - 0.12) / 0.42));
+    var spotAlpha = easeInOutCubic(clamp01((sceneTime - 0.42) / 0.50));
+
+    // Gently fade out previous title text during initial 0.35s
+    if (sceneTime < 0.35) {
+      ctx.save();
+      ctx.globalAlpha = 1 - clamp01(sceneTime / 0.35);
+      drawPopTitleScene(ctx, item, idx, 9.9);
+      ctx.restore();
+    }
+
+    // 1. Draw the prize image in the center (fading in)
+    if (prizeAlpha > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = prizeAlpha;
+      drawPrizeVisualFrame(ctx, boxX, boxY, boxW, boxH, item, idx, true);
+      ctx.restore();
+    }
 
     // 2. Two spotlights moving in distinct Lissajous paths across the prize
     var s1x = 640 + Math.sin(sceneTime * 2.15) * 215 + Math.cos(sceneTime * 0.9) * 40;
@@ -1018,64 +1070,72 @@
     var s2x = 640 + Math.cos(sceneTime * 1.85 + 1.4) * 220;
     var s2y = 330 + Math.sin(sceneTime * 2.45 + 0.7) * 130;
 
-    // 3. Very dark veil with 2 circular cutouts (barely visible outside spotlights)
+    // 3. Smoothly darkening veil with 2 circular cutouts fading in
     maskCtx.clearRect(0, 0, W, H);
     maskCtx.save();
-    maskCtx.fillStyle = "rgba(1, 2, 8, 0.95)";
+    maskCtx.fillStyle = "rgba(1, 2, 8, " + (0.95 * darkP).toFixed(3) + ")";
     maskCtx.fillRect(0, 0, W, H);
 
-    maskCtx.globalCompositeOperation = "destination-out";
-    var spots = [{ x: s1x, y: s1y }, { x: s2x, y: s2y }];
-    for (var i = 0; i < spots.length; i++) {
-      var sp = spots[i];
-      var grad = maskCtx.createRadialGradient(sp.x, sp.y, 56, sp.x, sp.y, 104);
-      grad.addColorStop(0, "rgba(0, 0, 0, 1)");
-      grad.addColorStop(0.55, "rgba(0, 0, 0, 0.9)");
-      grad.addColorStop(1, "rgba(0, 0, 0, 0)");
-      maskCtx.fillStyle = grad;
-      maskCtx.beginPath();
-      maskCtx.arc(sp.x, sp.y, 104, 0, Math.PI * 2);
-      maskCtx.fill();
+    if (spotAlpha > 0.01) {
+      maskCtx.globalCompositeOperation = "destination-out";
+      var spots = [{ x: s1x, y: s1y }, { x: s2x, y: s2y }];
+      for (var i = 0; i < spots.length; i++) {
+        var sp = spots[i];
+        var grad = maskCtx.createRadialGradient(sp.x, sp.y, 56, sp.x, sp.y, 104);
+        grad.addColorStop(0, "rgba(0, 0, 0, " + spotAlpha.toFixed(3) + ")");
+        grad.addColorStop(0.55, "rgba(0, 0, 0, " + (0.9 * spotAlpha).toFixed(3) + ")");
+        grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+        maskCtx.fillStyle = grad;
+        maskCtx.beginPath();
+        maskCtx.arc(sp.x, sp.y, 104, 0, Math.PI * 2);
+        maskCtx.fill();
+      }
     }
     maskCtx.restore();
 
     ctx.drawImage(maskCanvas, 0, 0);
 
     // 4. Subtle light cones from the two top fixtures to the two spotlights
-    var fixtures = [{ x: 296, y: 92 }, { x: 984, y: 92 }];
-    for (var f = 0; f < 2; f++) {
-      var fx = fixtures[f];
-      var tx = spots[f].x;
-      var ty = spots[f].y;
-      ctx.save();
-      var cone = ctx.createLinearGradient(fx.x, fx.y, tx, ty);
-      cone.addColorStop(0, "rgba(255, 248, 205, 0.16)");
-      cone.addColorStop(1, "rgba(255, 248, 205, 0.02)");
-      ctx.fillStyle = cone;
-      ctx.beginPath();
-      ctx.moveTo(fx.x - 6, fx.y);
-      ctx.lineTo(fx.x + 6, fx.y);
-      ctx.lineTo(tx + 52, ty);
-      ctx.lineTo(tx - 52, ty);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
+    if (spotAlpha > 0.01) {
+      var fixtures = [{ x: 296, y: 92 }, { x: 984, y: 92 }];
+      var spotsArr = [{ x: s1x, y: s1y }, { x: s2x, y: s2y }];
+      for (var f = 0; f < 2; f++) {
+        var fx = fixtures[f];
+        var tx = spotsArr[f].x;
+        var ty = spotsArr[f].y;
+        ctx.save();
+        var cone = ctx.createLinearGradient(fx.x, fx.y, tx, ty);
+        cone.addColorStop(0, "rgba(255, 248, 205, " + (0.16 * spotAlpha).toFixed(3) + ")");
+        cone.addColorStop(1, "rgba(255, 248, 205, " + (0.02 * spotAlpha).toFixed(3) + ")");
+        ctx.fillStyle = cone;
+        ctx.beginPath();
+        ctx.moveTo(fx.x - 6, fx.y);
+        ctx.lineTo(fx.x + 6, fx.y);
+        ctx.lineTo(tx + 52, ty);
+        ctx.lineTo(tx - 52, ty);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
     }
 
-    // 5. Award title banner below the frame (clear of top valance)
-    ctx.save();
-    ctx.fillStyle = "rgba(17, 24, 39, 0.84)";
-    roundRectPath(ctx, W / 2 - 230, 526, 460, 44, 22);
-    ctx.fill();
-    ctx.strokeStyle = "rgba(245, 185, 66, 0.75)";
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    ctx.fillStyle = "#fde68a";
-    ctx.font = "900 21px " + FONT_FAMILY;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("🥁 " + getAwardDisplayTitle(item, idx) + " — 何かな？", W / 2, 548, 430);
-    ctx.restore();
+    // 5. Award title banner below the frame (fades in with spotlights)
+    if (spotAlpha > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = spotAlpha;
+      ctx.fillStyle = "rgba(17, 24, 39, 0.84)";
+      roundRectPath(ctx, W / 2 - 230, 526, 460, 44, 22);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(245, 185, 66, 0.75)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = "#fde68a";
+      ctx.font = "900 21px " + FONT_FAMILY;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("🥁 " + getAwardDisplayTitle(item, idx) + " — 何かな？", W / 2, 548, 430);
+      ctx.restore();
+    }
   }
 
   function drawRevealScene(ctx, item, idx, sceneTime) {
@@ -1183,6 +1243,42 @@
     }
   }
 
+  function drawNobilCurtainGrip(ctx, nobilX, nobilY, gripX, gripY) {
+    ctx.save();
+    // Arm connecting Nobilkun's right side to the curtain edge
+    ctx.strokeStyle = "#000000";
+    ctx.lineWidth = 3.2;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(nobilX + 26, nobilY - 2);
+    ctx.quadraticCurveTo((nobilX + 26 + gripX) * 0.5, nobilY + 4, gripX, gripY);
+    ctx.stroke();
+
+    // Nobilkun's orange grabbing hand (#fcbc54 + black outline)
+    ctx.translate(gripX, gripY);
+    ctx.rotate(-0.25);
+    ctx.fillStyle = "#fcbc54";
+    ctx.strokeStyle = "#000000";
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 9.5, 6.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Small golden pull sparkles
+    ctx.strokeStyle = "#fde047";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-14, -10);
+    ctx.lineTo(-22, -14);
+    ctx.moveTo(-16, 0);
+    ctx.lineTo(-26, 0);
+    ctx.moveTo(-14, 10);
+    ctx.lineTo(-22, 14);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   function renderStageCanvas() {
     var ctx = els.ctx;
     if (!ctx) return;
@@ -1190,8 +1286,13 @@
 
     var item = state.items[state.currentIndex];
     var openProgress = 1;
-    if (state.scene === "closed") openProgress = 0;
-    else if (state.scene === "opening") openProgress = easeInOutCubic(state.sceneTime / OPENING_DURATION);
+    if (state.scene === "closed") {
+      openProgress = 0;
+    } else if (state.scene === "opening") {
+      openProgress = state.sceneTime <= OPENING_GRAB_DELAY
+        ? 0
+        : easeInOutCubic((state.sceneTime - OPENING_GRAB_DELAY) / (OPENING_DURATION - OPENING_GRAB_DELAY));
+    }
 
     // 1. Stage backdrop (dark blue starry theater + beams + wood floor)
     drawStageBackdrop(ctx, state.globalTime);
@@ -1211,18 +1312,18 @@
     }
 
     // 4. Movable pleated red side curtains (behind valance, in front of stage content)
-    drawSideCurtains(ctx, openProgress);
+    drawSideCurtains(ctx, openProgress, state.scene === "opening");
 
     // 5. Scene ① soft circular spotlight on closed curtain + Nobilkun
     if (state.scene === "closed") {
       ctx.save();
-      var spotCone = ctx.createRadialGradient(590, 560, 40, 590, 540, 210);
+      var spotCone = ctx.createRadialGradient(594, 560, 40, 594, 540, 210);
       spotCone.addColorStop(0, "rgba(255, 245, 200, 0.34)");
       spotCone.addColorStop(0.65, "rgba(255, 230, 150, 0.12)");
       spotCone.addColorStop(1, "rgba(255, 230, 150, 0)");
       ctx.fillStyle = spotCone;
       ctx.beginPath();
-      ctx.arc(590, 540, 210, 0, Math.PI * 2);
+      ctx.arc(594, 540, 210, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
@@ -1230,12 +1331,21 @@
     // 6. Top 3-swag valance drapes & gold tassels (front fixed frame)
     drawTopValanceAndTassels(ctx, state.globalTime);
 
+    // 6.5 Theater-wide dim fade on curtains & valance during Scene ④ spotlight
+    if (state.scene === "spotlight") {
+      var theaterDim = easeInOutCubic(clamp01(state.sceneTime / 0.65));
+      if (theaterDim > 0.01) {
+        ctx.fillStyle = "rgba(1, 2, 8, " + (0.68 * theaterDim).toFixed(3) + ")";
+        ctx.fillRect(0, 0, W, H);
+      }
+    }
+
     // 7. Nobilkun mascot
     if (window.NobilkunAnim && state.nobilAnim) {
       var nobilY = 592;
       var nobilSize = 100;
       if (state.scene === "opening") {
-        nobilY = 592 - Math.abs(Math.sin(state.sceneTime * 11)) * 20;
+        nobilY = 592 - Math.abs(Math.sin(state.sceneTime * 11)) * 16;
       } else if (state.scene === "reveal") {
         nobilY = 592 - Math.abs(Math.sin(state.globalTime * 9.5)) * 34;
         nobilSize = 106;
@@ -1255,6 +1365,11 @@
           ? "rgba(255, 235, 160, 0.45)"
           : "rgba(255, 215, 120, 0.2)"
       });
+
+      if (state.scene === "opening") {
+        var cm = getCurtainMetrics(openProgress);
+        drawNobilCurtainGrip(ctx, state.nobilX, nobilY, cm.rightX + 4, nobilY - 12);
+      }
     }
   }
 
@@ -1278,8 +1393,11 @@
     state.sceneTime += dt;
 
     if (state.scene === "opening") {
-      var p = easeInOutCubic(state.sceneTime / OPENING_DURATION);
-      state.nobilX = lerp(590, 1065, p);
+      var openP = state.sceneTime <= OPENING_GRAB_DELAY
+        ? 0
+        : easeInOutCubic((state.sceneTime - OPENING_GRAB_DELAY) / (OPENING_DURATION - OPENING_GRAB_DELAY));
+      var cm = getCurtainMetrics(openP);
+      state.nobilX = cm.rightX - 42;
       if (state.sceneTime >= OPENING_DURATION) {
         enterScene("title");
       }
