@@ -279,10 +279,90 @@
       eyeMode = "happy";
       cheeks = true;
       mouthMode = "ecstatic";
-      stars = [
-        [8.0, 2.0 - jump * 4.0, 9.5 + Math.sin(t * 8.0) * 1.8],
-        [173.0, 1.0 - jump * 4.0, 11.0 + Math.cos(t * 8.0) * 1.8]
+    } else if (pattern === "curtain_ready") {
+      var crBreathe = Math.sin(t * 4.2);
+      var crStep = Math.sin(t * 6.5);
+      var crBlink = (t % 3.2) > 3.06;
+      dy = 1.2 - Math.abs(crStep) * 2.2;
+      sy = 1 - crBreathe * 0.03;
+      sx = 1 / sy;
+      rot = 1.8 + Math.sin(t * 2.4) * 1.4;
+      larm = [[18.4, 57.5], [4.0, 62.0 + crStep * 2.5], [10.0, 69.0 + crStep * 3.0]];
+      lhOff = [-3.8, 2.5, 6.2, 2.7, -18.0, 1.9];
+      rarm = [[128.92, 71.4], [142.0, 67.0 + crBreathe * 1.4], [156.5, 63.5 + crBreathe * 1.6]];
+      rhOff = [4.2, -0.4, 8.0, 4.3, -12.0, 2.3];
+      lleg = [[24.4, 105.8], [20.5 - crStep * 2.0, 116.5 - Math.max(0, crStep) * 1.8]];
+      rleg = [[75.2, 116.2], [72.2 + crStep * 2.0, 126.0 - Math.max(0, -crStep) * 1.8]];
+      le = [50.4, 61.4, 5.2, -10.0, crBlink ? 8.5 : -1.5];
+      re = [106.4, 68.6, 5.9, 32.0, crBlink ? 9.5 : -3.2];
+      glint = true;
+      cheeks = true;
+    } else if (pattern === "curtain_grab") {
+      var cgPulse = Math.sin(t * 9.0);
+      dx = 1.5;
+      dy = 2.6 + cgPulse * 0.5;
+      rot = 5.5;
+      sx = 1.05;
+      sy = 0.95;
+      larm = [[18.4, 57.5], [2.5, 64.5], [-4.5, 72.0]];
+      lhOff = [-4.2, 2.0, 6.4, 2.8, 24.0, 2.0];
+      rarm = [[128.92, 71.4], [144.0, 66.8], [158.5, 62.5]];
+      rhOff = [4.2, -0.5, 8.3, 4.5, -10.0, 2.3];
+      lleg = [[24.4, 105.8], [17.0, 117.0]];
+      lfOff = [-6.5, 0.2, 9.2, 4.3, 12.0, 2.3];
+      rleg = [[75.2, 116.2], [76.0, 126.2]];
+      rfOff = [6.8, 1.0, 8.6, 3.9, 14.0, 2.15];
+      le = [51.0, 61.5, 5.0, -12.0, -2.2];
+      re = [107.0, 68.6, 5.7, 26.0, -3.5];
+      glint = true;
+      cheeks = true;
+      mouthMode = "grin";
+    } else if (pattern === "curtain_pull") {
+      var cpPh = t * 12.5;
+      var cpStride = Math.sin(cpPh);
+      var cpHop = Math.abs(cpStride);
+      dx = 2.0;
+      dy = 1.5 - cpHop * 8.0;
+      sy = 0.94 + cpHop * 0.12;
+      sx = 1 / sy;
+      rot = 9.5 + cpStride * 3.0;
+      larm = [
+        [18.4, 57.5],
+        [2.0, 48.0 - cpStride * 7.0],
+        [-10.0, 36.0 - cpStride * 12.0]
       ];
+      lhOff = [-3.5, -3.0, 6.6, 3.0, 38.0 + cpStride * 24.0, 2.0];
+      rarm = [
+        [128.92, 71.4],
+        [144.5, 66.2 - cpHop * 1.5],
+        [159.0, 61.5 - cpHop * 2.0]
+      ];
+      rhOff = [4.5, -0.5, 8.3, 4.5, -12.0, 2.3];
+      lleg = [[24.4, 105.8], [18.5 - cpStride * 8.5, 115.5 - Math.max(0, cpStride) * 4.0]];
+      lfOff = [-6.0, -cpStride * 1.8, 9.2, 4.3, 8.0 + cpStride * 20.0, 2.3];
+      rleg = [[75.2, 116.2], [75.5 + cpStride * 9.0, 124.0 - Math.max(0, -cpStride) * 4.5]];
+      rfOff = [7.0, cpStride * 1.6, 8.6, 3.9, 6.0 - cpStride * 22.0, 2.15];
+      le = [51.2, 61.4, 4.9, -14.0, -2.5];
+      re = [107.2, 68.6, 5.6, 26.0, -4.0];
+      glint = true;
+      cheeks = true;
+      mouthMode = "grin";
+    } else if (pattern === "present") {
+      var prWave = Math.sin(t * 5.2);
+      var prBreathe = Math.sin(t * 3.0);
+      dy = prBreathe * 1.0;
+      sy = 1 - prBreathe * 0.025;
+      sx = 1 / sy;
+      rot = -4.5 + Math.sin(t * 2.6) * 1.4;
+      larm = [[18.4, 57.5], [-1.0, 45.0], [-14.0, 31.0 + prWave * 3.5]];
+      lhOff = [-3.2, -3.5, 6.8, 3.2, 48.0 - prWave * 10.0, 2.0];
+      rarm = [[128.92, 71.4], [137.0, 74.5], [141.0, 82.0]];
+      rhOff = [3.6, 2.5, 7.6, 3.9, 28.0, 2.3];
+      le = [47.8, 61.2, 5.1, -12.0, -1.8];
+      re = [103.5, 68.5, 5.8, 32.0, -3.2];
+      glint = true;
+      cheeks = true;
+      mouthMode = "grin";
     }
 
     return {
@@ -597,6 +677,9 @@
   }
 
   function getTargetPattern(phase, onSlide, slideHoldTimer) {
+    if (phase === "curtain_ready" || phase === "curtain_grab" || phase === "curtain_pull" || phase === "present") {
+      return phase;
+    }
     if (phase === "intro") return "idle";
     if (phase === "goal") return "ecstatic";
     if (phase === "slowmo") return "nervous";
@@ -658,12 +741,17 @@
     return anim;
   }
 
+  function getRightGripOffsetX(size) {
+    return 81.0 * ((size || 48) / 162);
+  }
+
   window.drawNobilkun = drawNobilkun;
   window.NobilkunAnim = {
     draw: drawNobilkun,
     createAnimState: createAnimState,
     updateAnimState: updateAnimState,
     getTargetPattern: getTargetPattern,
-    getBlendedFactor: easeInOutCubic
+    getBlendedFactor: easeInOutCubic,
+    getRightGripOffsetX: getRightGripOffsetX
   };
 })();

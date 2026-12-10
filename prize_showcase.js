@@ -6,8 +6,9 @@
   var FONT_FAMILY = "'Yu Gothic UI', 'Meiryo', 'Hiragino Kaku Gothic ProN', sans-serif";
   var DB_NAME = "amidakuji_showcase_media_v1";
   var STORE_NAME = "prizes";
-  var OPENING_DURATION = 1.45;
-  var OPENING_GRAB_DELAY = 0.15;
+  var OPENING_DURATION = 1.55;
+  var OPENING_GRAB_DELAY = 0.22;
+  var NOBIL_SHOWCASE_SIZE = 104;
 
   function parsePrizeEntry(rawText, laneIndex) {
     var raw = String(rawText || "").trim();
@@ -407,6 +408,13 @@
     state.currentIndex = 0;
   }
 
+  function getNobilGripOffsetX() {
+    if (window.NobilkunAnim && typeof window.NobilkunAnim.getRightGripOffsetX === "function") {
+      return window.NobilkunAnim.getRightGripOffsetX(NOBIL_SHOWCASE_SIZE);
+    }
+    return 52;
+  }
+
   function enterScene(sceneName) {
     stopDrumroll();
     state.scene = sceneName;
@@ -415,32 +423,34 @@
 
     var snd = state.config && state.config.sound;
     var item = state.items[state.currentIndex];
+    var closedGripX = getCurtainMetrics(0).rightX - getNobilGripOffsetX();
+    var openNobilX = 1085;
 
     if (sceneName === "closed") {
-      state.nobilX = 594;
+      state.nobilX = closedGripX;
       if (window.NobilkunAnim && state.nobilAnim) {
-        window.NobilkunAnim.updateAnimState(state.nobilAnim, 0, "intro", false, 0, 1, true);
+        window.NobilkunAnim.updateAnimState(state.nobilAnim, 0, "curtain_ready", false, 0, 1, true);
       }
     } else if (sceneName === "opening") {
-      state.nobilX = 594;
+      state.nobilX = closedGripX;
       unlockSound();
       if (snd && typeof snd.playShowcaseCurtainOpen === "function") {
         snd.playShowcaseCurtainOpen();
       }
     } else if (sceneName === "title") {
-      state.nobilX = 1098;
+      state.nobilX = openNobilX;
       unlockSound();
       if (snd && typeof snd.playShowcaseTitlePop === "function") {
         snd.playShowcaseTitlePop();
       }
     } else if (sceneName === "spotlight") {
-      state.nobilX = 1098;
+      state.nobilX = openNobilX;
       unlockSound();
       if (snd && typeof snd.startShowcaseDrumroll === "function") {
         snd.startShowcaseDrumroll();
       }
     } else if (sceneName === "reveal") {
-      state.nobilX = 1085;
+      state.nobilX = openNobilX;
       if (item) {
         item.revealed = true;
       }
@@ -637,12 +647,12 @@
     ctx.save();
     ctx.beginPath();
     if (flipShadow && pullBend > 0.5) {
-      // Slightly curve the lower inner edge inward where Nobilkun pulls the curtain
+      // Curve the lower inner edge toward Nobilkun's grabbing hand height
       ctx.moveTo(x, y);
       ctx.lineTo(x + w, y);
       ctx.lineTo(x + w, y + h);
       ctx.lineTo(x, y + h);
-      ctx.quadraticCurveTo(x - pullBend, y + h - 55, x, y + h - 180);
+      ctx.quadraticCurveTo(x - pullBend, y + h - 22, x, y + h - 135);
       ctx.closePath();
     } else {
       ctx.rect(x, y, w, h);
@@ -1040,13 +1050,13 @@
     var boxW = 570;
     var boxH = 365;
 
-    // Smooth fade timeline:
-    // 0.00-0.65s: theater fades smoothly to dark (0 -> 0.95)
-    // 0.12-0.54s: prize image fades in behind the darkening veil
-    // 0.42-0.92s: 2 spotlights, light cones, and bottom banner fade on
-    var darkP = easeInOutCubic(clamp01(sceneTime / 0.65));
-    var prizeAlpha = easeInOutCubic(clamp01((sceneTime - 0.12) / 0.42));
-    var spotAlpha = easeInOutCubic(clamp01((sceneTime - 0.42) / 0.50));
+    // Spoiler-free dark fade timeline:
+    // 0.00-0.60s: previous title dissolves while theater fades to pitch dark (no prize drawn yet!)
+    // 0.62s+:     once pitch dark, place prize behind the 0.96 dark veil
+    // 0.72-1.18s: 2 spotlights, light cones, and bottom banner fade on smoothly
+    var darkP = easeInOutCubic(clamp01(sceneTime / 0.60));
+    var prizeReady = sceneTime >= 0.62;
+    var spotAlpha = easeInOutCubic(clamp01((sceneTime - 0.72) / 0.46));
 
     // Gently fade out previous title text during initial 0.35s
     if (sceneTime < 0.35) {
@@ -1056,12 +1066,9 @@
       ctx.restore();
     }
 
-    // 1. Draw the prize image in the center (fading in)
-    if (prizeAlpha > 0.01) {
-      ctx.save();
-      ctx.globalAlpha = prizeAlpha;
+    // 1. Only draw the prize once the stage has faded to full darkness (zero early spoiler!)
+    if (prizeReady) {
       drawPrizeVisualFrame(ctx, boxX, boxY, boxW, boxH, item, idx, true);
-      ctx.restore();
     }
 
     // 2. Two spotlights moving in distinct Lissajous paths across the prize
@@ -1070,13 +1077,13 @@
     var s2x = 640 + Math.cos(sceneTime * 1.85 + 1.4) * 220;
     var s2y = 330 + Math.sin(sceneTime * 2.45 + 0.7) * 130;
 
-    // 3. Smoothly darkening veil with 2 circular cutouts fading in
+    // 3. Smoothly darkening veil with 2 circular cutouts fading in after full darkness
     maskCtx.clearRect(0, 0, W, H);
     maskCtx.save();
-    maskCtx.fillStyle = "rgba(1, 2, 8, " + (0.95 * darkP).toFixed(3) + ")";
+    maskCtx.fillStyle = "rgba(1, 2, 8, " + (0.96 * darkP).toFixed(3) + ")";
     maskCtx.fillRect(0, 0, W, H);
 
-    if (spotAlpha > 0.01) {
+    if (prizeReady && spotAlpha > 0.01) {
       maskCtx.globalCompositeOperation = "destination-out";
       var spots = [{ x: s1x, y: s1y }, { x: s2x, y: s2y }];
       for (var i = 0; i < spots.length; i++) {
@@ -1096,7 +1103,7 @@
     ctx.drawImage(maskCanvas, 0, 0);
 
     // 4. Subtle light cones from the two top fixtures to the two spotlights
-    if (spotAlpha > 0.01) {
+    if (prizeReady && spotAlpha > 0.01) {
       var fixtures = [{ x: 296, y: 92 }, { x: 984, y: 92 }];
       var spotsArr = [{ x: s1x, y: s1y }, { x: s2x, y: s2y }];
       for (var f = 0; f < 2; f++) {
@@ -1120,7 +1127,7 @@
     }
 
     // 5. Award title banner below the frame (fades in with spotlights)
-    if (spotAlpha > 0.01) {
+    if (prizeReady && spotAlpha > 0.01) {
       ctx.save();
       ctx.globalAlpha = spotAlpha;
       ctx.fillStyle = "rgba(17, 24, 39, 0.84)";
@@ -1243,42 +1250,6 @@
     }
   }
 
-  function drawNobilCurtainGrip(ctx, nobilX, nobilY, gripX, gripY) {
-    ctx.save();
-    // Arm connecting Nobilkun's right side to the curtain edge
-    ctx.strokeStyle = "#000000";
-    ctx.lineWidth = 3.2;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(nobilX + 26, nobilY - 2);
-    ctx.quadraticCurveTo((nobilX + 26 + gripX) * 0.5, nobilY + 4, gripX, gripY);
-    ctx.stroke();
-
-    // Nobilkun's orange grabbing hand (#fcbc54 + black outline)
-    ctx.translate(gripX, gripY);
-    ctx.rotate(-0.25);
-    ctx.fillStyle = "#fcbc54";
-    ctx.strokeStyle = "#000000";
-    ctx.lineWidth = 2.6;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 9.5, 6.5, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // Small golden pull sparkles
-    ctx.strokeStyle = "#fde047";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(-14, -10);
-    ctx.lineTo(-22, -14);
-    ctx.moveTo(-16, 0);
-    ctx.lineTo(-26, 0);
-    ctx.moveTo(-14, 10);
-    ctx.lineTo(-22, 14);
-    ctx.stroke();
-    ctx.restore();
-  }
-
   function renderStageCanvas() {
     var ctx = els.ctx;
     if (!ctx) return;
@@ -1317,13 +1288,13 @@
     // 5. Scene ① soft circular spotlight on closed curtain + Nobilkun
     if (state.scene === "closed") {
       ctx.save();
-      var spotCone = ctx.createRadialGradient(594, 560, 40, 594, 540, 210);
+      var spotCone = ctx.createRadialGradient(state.nobilX, 560, 40, state.nobilX, 540, 210);
       spotCone.addColorStop(0, "rgba(255, 245, 200, 0.34)");
       spotCone.addColorStop(0.65, "rgba(255, 230, 150, 0.12)");
       spotCone.addColorStop(1, "rgba(255, 230, 150, 0)");
       ctx.fillStyle = spotCone;
       ctx.beginPath();
-      ctx.arc(594, 540, 210, 0, Math.PI * 2);
+      ctx.arc(state.nobilX, 540, 210, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
@@ -1333,22 +1304,21 @@
 
     // 6.5 Theater-wide dim fade on curtains & valance during Scene ④ spotlight
     if (state.scene === "spotlight") {
-      var theaterDim = easeInOutCubic(clamp01(state.sceneTime / 0.65));
+      var theaterDim = easeInOutCubic(clamp01(state.sceneTime / 0.60));
       if (theaterDim > 0.01) {
-        ctx.fillStyle = "rgba(1, 2, 8, " + (0.68 * theaterDim).toFixed(3) + ")";
+        ctx.fillStyle = "rgba(1, 2, 8, " + (0.72 * theaterDim).toFixed(3) + ")";
         ctx.fillRect(0, 0, W, H);
       }
     }
 
-    // 7. Nobilkun mascot
+    // 7. Nobilkun mascot (driven natively by nobilkun.js skeletal poses)
     if (window.NobilkunAnim && state.nobilAnim) {
       var nobilY = 592;
-      var nobilSize = 100;
-      if (state.scene === "opening") {
-        nobilY = 592 - Math.abs(Math.sin(state.sceneTime * 11)) * 16;
-      } else if (state.scene === "reveal") {
-        nobilY = 592 - Math.abs(Math.sin(state.globalTime * 9.5)) * 34;
-        nobilSize = 106;
+      var nobilSize = NOBIL_SHOWCASE_SIZE;
+      if (state.scene === "reveal") {
+        var revealJump = Math.max(0, Math.sin(state.globalTime * 6.8));
+        nobilY = 592 - revealJump * 26;
+        nobilSize = 108;
       }
 
       window.NobilkunAnim.draw(ctx, state.nobilX, nobilY, {
@@ -1362,20 +1332,22 @@
         glowColor: state.scene === "reveal"
           ? "rgba(255, 215, 90, 0.65)"
           : state.scene === "closed"
-          ? "rgba(255, 235, 160, 0.45)"
-          : "rgba(255, 215, 120, 0.2)"
+          ? "rgba(255, 235, 160, 0.42)"
+          : "rgba(255, 215, 120, 0.18)"
       });
-
-      if (state.scene === "opening") {
-        var cm = getCurtainMetrics(openProgress);
-        drawNobilCurtainGrip(ctx, state.nobilX, nobilY, cm.rightX + 4, nobilY - 12);
-      }
     }
   }
 
   // --- Animation Loop ---
   function getNobilPoseForScene() {
-    if (state.scene === "opening") return { phase: "chase", onSlide: false, dirX: 1 };
+    if (state.scene === "closed") return { phase: "curtain_ready", onSlide: false, dirX: 0 };
+    if (state.scene === "opening") {
+      if (state.sceneTime < OPENING_GRAB_DELAY) {
+        return { phase: "curtain_grab", onSlide: false, dirX: 1 };
+      }
+      return { phase: "curtain_pull", onSlide: false, dirX: 1 };
+    }
+    if (state.scene === "title") return { phase: "present", onSlide: false, dirX: -1 };
     if (state.scene === "spotlight") return { phase: "slowmo", onSlide: false, dirX: 0 };
     if (state.scene === "reveal") return { phase: "goal", onSlide: false, dirX: 0 };
     return { phase: "intro", onSlide: false, dirX: 0 };
@@ -1397,7 +1369,7 @@
         ? 0
         : easeInOutCubic((state.sceneTime - OPENING_GRAB_DELAY) / (OPENING_DURATION - OPENING_GRAB_DELAY));
       var cm = getCurtainMetrics(openP);
-      state.nobilX = cm.rightX - 42;
+      state.nobilX = cm.rightX - getNobilGripOffsetX();
       if (state.sceneTime >= OPENING_DURATION) {
         enterScene("title");
       }
