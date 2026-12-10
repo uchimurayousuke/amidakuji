@@ -324,6 +324,7 @@
 
   function cacheElements() {
     els.overlay = document.getElementById("showcase-overlay");
+    els.shell = els.overlay ? els.overlay.querySelector(".showcase-shell") : null;
     els.progress = document.getElementById("showcase-progress");
     els.btnOpenEditorTop = document.getElementById("btn-showcase-open-editor");
     els.btnClose = document.getElementById("btn-showcase-close");
@@ -1307,7 +1308,39 @@
     state.lastRaf = null;
   }
 
-  // --- Editor View (Prize Images & Award Titles) ---
+  // --- Editor View (Prize Name, Images & Award Titles) ---
+  function formatRawPrize(isGrand, title, description) {
+    var cleanTitle = String(title || "").trim() || "景品";
+    var desc = String(description || "").trim();
+    return (isGrand ? "★" : "") + cleanTitle + (desc ? (" | " + desc) : "");
+  }
+
+  function isTitleUsedElsewhere(title, exceptItem) {
+    for (var i = 0; i < state.items.length; i++) {
+      if (state.items[i] !== exceptItem && state.items[i].title === title) return true;
+    }
+    return false;
+  }
+
+  function syncPrizeItemChange(item, oldTitle) {
+    if (oldTitle && oldTitle !== item.title && mediaMap[oldTitle]) {
+      if (!mediaMap[item.title]) {
+        var moved = Object.assign({}, mediaMap[oldTitle]);
+        saveMediaEntry(item.title, moved);
+      }
+      if (!isTitleUsedElsewhere(oldTitle, item)) {
+        saveMediaEntry(oldTitle, { awardTitle: "", imageDataUrl: "" });
+      }
+    }
+    item.raw = formatRawPrize(item.isGrand, item.title, item.description);
+    if (item.laneIndex >= 0 && item.laneIndex < state.rawPrizes.length) {
+      state.rawPrizes[item.laneIndex] = item.raw;
+    }
+    if (typeof state.config.onPrizesChange === "function") {
+      state.config.onPrizesChange(state.rawPrizes.slice());
+    }
+  }
+
   function renderEditorView() {
     if (!els.editorRows) return;
     els.editorRows.innerHTML = "";
@@ -1335,9 +1368,39 @@
         var info = document.createElement("div");
         info.className = "showcase-editor-info";
 
-        var nameRow = document.createElement("div");
-        nameRow.className = "showcase-editor-name";
-        nameRow.textContent = (idx + 1) + ". " + (item.isGrand ? "★特賞 " : "") + item.title;
+        var topRow = document.createElement("div");
+        topRow.className = "showcase-editor-row-top";
+
+        var numLabel = document.createElement("span");
+        numLabel.className = "showcase-editor-num";
+        numLabel.textContent = (idx + 1) + ".";
+
+        var prizeInput = document.createElement("input");
+        prizeInput.type = "text";
+        prizeInput.className = "showcase-editor-prize-input";
+        prizeInput.placeholder = "景品名（例: チョコレート）";
+        prizeInput.value = item.title || "";
+        prizeInput.addEventListener("input", function () {
+          var oldTitle = item.title;
+          item.title = prizeInput.value.trim() || "景品";
+          syncPrizeItemChange(item, oldTitle);
+        });
+
+        var grandBtn = document.createElement("button");
+        grandBtn.type = "button";
+        grandBtn.className = "showcase-grand-toggle" + (item.isGrand ? " is-grand" : "");
+        grandBtn.textContent = item.isGrand ? "★ 特賞" : "☆ 通常";
+        grandBtn.addEventListener("click", function () {
+          item.isGrand = !item.isGrand;
+          grandBtn.className = "showcase-grand-toggle" + (item.isGrand ? " is-grand" : "");
+          grandBtn.textContent = item.isGrand ? "★ 特賞" : "☆ 通常";
+          row.classList.toggle("is-grand", item.isGrand);
+          syncPrizeItemChange(item, item.title);
+        });
+
+        topRow.appendChild(numLabel);
+        topRow.appendChild(prizeInput);
+        topRow.appendChild(grandBtn);
 
         var awardInput = document.createElement("input");
         awardInput.type = "text";
@@ -1348,7 +1411,7 @@
           saveMediaEntry(item.title, { awardTitle: awardInput.value });
         });
 
-        info.appendChild(nameRow);
+        info.appendChild(topRow);
         info.appendChild(awardInput);
 
         var actions = document.createElement("div");
@@ -1404,6 +1467,10 @@
     if (!state.open) {
       stopLoop();
       return;
+    }
+
+    if (els.shell) {
+      els.shell.classList.toggle("is-presenting-mode", state.view === "presenting");
     }
 
     els.viewIntro.classList.toggle("hidden", state.view !== "intro");

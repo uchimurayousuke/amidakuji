@@ -1139,6 +1139,18 @@
     window.PrizeShowcase.init({
       sound: sound,
       onSoundStateChange: updateUIState,
+      onPrizesChange: function (nextPrizes) {
+        if (!Array.isArray(nextPrizes)) return;
+        state.prizes = nextPrizes.slice(0, state.names.length);
+        while (state.prizes.length < state.names.length) {
+          state.prizes.push("お楽しみ賞");
+        }
+        if (state.ladder) {
+          state.ladder.prizes = state.prizes.slice();
+        }
+        saveToStorage();
+        renderCurrentFrame();
+      },
       onStart: function () {
         sound.unlock().then(function () {
           updateUIState();
