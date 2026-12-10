@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>年末ジャンボ イベントゲーム会場</title>
-  <link rel="stylesheet" href="styles.css?v=20261210-3" />
+  <link rel="stylesheet" href="styles.css?v=20261210-4" />
 </head>
 <body>
   <div class="app-root" id="app-root">
@@ -83,6 +83,12 @@
         </button>
       </div>
     </header>
+
+    <div class="fs-hover-zone" id="fs-hover-zone" aria-hidden="true"></div>
+    <div class="fs-corner-bar" id="fs-corner-bar">
+      <button id="btn-fs-menu" class="fs-corner-btn" type="button" title="操作バーを表示／固定">☰ メニュー</button>
+      <button id="btn-fs-exit" class="fs-corner-btn" type="button" title="全画面を解除 (F / Esc)">✕ 全画面解除</button>
+    </div>
 
     <main class="stage-wrap" id="stage-wrap">
       <div class="canvas-box home-stage" id="home-stage">
@@ -367,6 +373,7 @@
         </div>
         <div class="showcase-topbar-actions">
           <button id="btn-showcase-open-editor" class="btn btn-sm" type="button" title="景品名・画像・「○○○で賞」を設定">🖼 景品・画像・賞名設定</button>
+          <button id="btn-showcase-fullscreen" class="btn btn-sm" type="button" title="シアター全画面切替 (F)">⛶ 全画面</button>
           <button id="btn-showcase-close" class="modal-close" type="button" aria-label="閉じる">✕</button>
         </div>
       </div>
@@ -428,6 +435,14 @@
             <button id="btn-showcase-reveal-all" class="btn" type="button">全公開して一覧へ (G)</button>
             <button id="btn-showcase-restart" class="btn" type="button">最初に戻る</button>
           </div>
+        </div>
+
+        <div class="showcase-fs-hud" id="showcase-fs-hud">
+          <span class="showcase-fs-progress" id="showcase-fs-progress">1 / 18</span>
+          <button id="btn-showcase-fs-prev" class="showcase-fs-btn" type="button" title="前へ (←)">←</button>
+          <button id="btn-showcase-fs-next" class="showcase-fs-btn is-primary" type="button" title="次へ進む (Space)">🎬 幕を開ける</button>
+          <button id="btn-showcase-fs-replay" class="showcase-fs-btn" type="button" title="この景品をやり直す (R)">↺</button>
+          <button id="btn-showcase-fs-exit" class="showcase-fs-btn" type="button" title="全画面を解除 (F / Esc)">✕ 全画面解除</button>
         </div>
       </section>
 
@@ -645,14 +660,14 @@
     </div>
   </aside>
 
-  <script src="nobilkun.js?v=20261210-3"></script>
-  <script src="sound.js?v=20261210-3"></script>
-  <script src="ladder.js?v=20261210-3"></script>
-  <script src="renderer.js?v=20261210-3"></script>
-  <script src="prize_showcase.js?v=20261210-3"></script>
-  <script src="quiz_excel.js?v=20261210-3"></script>
-  <script src="quiz.js?v=20261210-3"></script>
-  <script src="display_tone.js?v=20261210-3"></script>
-  <script src="app.js?v=20261210-3"></script>
+  <script src="nobilkun.js?v=20261210-4"></script>
+  <script src="sound.js?v=20261210-4"></script>
+  <script src="ladder.js?v=20261210-4"></script>
+  <script src="renderer.js?v=20261210-4"></script>
+  <script src="prize_showcase.js?v=20261210-4"></script>
+  <script src="quiz_excel.js?v=20261210-4"></script>
+  <script src="quiz.js?v=20261210-4"></script>
+  <script src="display_tone.js?v=20261210-4"></script>
+  <script src="app.js?v=20261210-4"></script>
 </body>
 </html>

@@ -329,6 +329,7 @@
     els.shell = els.overlay ? els.overlay.querySelector(".showcase-shell") : null;
     els.progress = document.getElementById("showcase-progress");
     els.btnOpenEditorTop = document.getElementById("btn-showcase-open-editor");
+    els.btnFullscreen = document.getElementById("btn-showcase-fullscreen");
     els.btnClose = document.getElementById("btn-showcase-close");
 
     // Intro view
@@ -352,6 +353,14 @@
     els.btnReplay = document.getElementById("btn-showcase-replay");
     els.btnRevealAll = document.getElementById("btn-showcase-reveal-all");
     els.btnRestart = document.getElementById("btn-showcase-restart");
+
+    // Fullscreen floating HUD
+    els.fsHud = document.getElementById("showcase-fs-hud");
+    els.fsProgress = document.getElementById("showcase-fs-progress");
+    els.btnFsPrev = document.getElementById("btn-showcase-fs-prev");
+    els.btnFsNext = document.getElementById("btn-showcase-fs-next");
+    els.btnFsReplay = document.getElementById("btn-showcase-fs-replay");
+    els.btnFsExit = document.getElementById("btn-showcase-fs-exit");
 
     // Editor view
     els.viewEditor = document.getElementById("showcase-view-editor");
@@ -1608,6 +1617,21 @@
       if (els.btnNext) {
         els.btnNext.textContent = getNextButtonLabel();
       }
+      if (els.fsProgress) {
+        els.fsProgress.textContent = (idx + 1) + " / " + total;
+      }
+      if (els.btnFsPrev) {
+        els.btnFsPrev.disabled = idx === 0 && state.scene === "closed";
+      }
+      if (els.btnFsNext) {
+        els.btnFsNext.textContent = getNextButtonLabel().replace(" (Space)", "");
+      }
+      if (els.fsHud) {
+        els.fsHud.classList.toggle("is-spotlight-dim", state.scene === "spotlight");
+      }
+      if (window.AppFullscreen) {
+        window.AppFullscreen.syncUI();
+      }
 
       if (els.chipStrip) {
         els.chipStrip.innerHTML = "";
@@ -1834,9 +1858,14 @@
       if (state.view === "editor") {
         state.view = state.returnViewFromEditor || "intro";
         render();
+      } else if (window.AppFullscreen && window.AppFullscreen.isActive()) {
+        window.AppFullscreen.exit();
       } else {
         close();
       }
+    } else if (ev.key === "f" || ev.key === "F") {
+      ev.preventDefault();
+      if (window.AppFullscreen) window.AppFullscreen.toggle();
     } else if (ev.key === " " || ev.key === "Enter" || ev.key === "ArrowRight") {
       if (state.view === "editor") return;
       ev.preventDefault();
@@ -1871,6 +1900,12 @@
       els.btnClose.addEventListener("click", function () {
         blurIfButton(els.btnClose);
         close();
+      });
+    }
+    if (els.btnFullscreen) {
+      els.btnFullscreen.addEventListener("click", function () {
+        blurIfButton(els.btnFullscreen);
+        if (window.AppFullscreen) window.AppFullscreen.toggle();
       });
     }
     if (els.btnOpenEditorTop) {
@@ -1937,6 +1972,33 @@
         state.view = "intro";
         rebuildItems();
         render();
+      });
+    }
+    if (els.btnFsPrev) {
+      els.btnFsPrev.addEventListener("click", function () {
+        blurIfButton(els.btnFsPrev);
+        prev();
+      });
+    }
+    if (els.btnFsNext) {
+      els.btnFsNext.addEventListener("click", function () {
+        blurIfButton(els.btnFsNext);
+        advance();
+      });
+    }
+    if (els.btnFsReplay) {
+      els.btnFsReplay.addEventListener("click", function () {
+        blurIfButton(els.btnFsReplay);
+        if (state.view === "presenting" && state.items[state.currentIndex]) {
+          state.items[state.currentIndex].revealed = false;
+          enterItemAt(state.currentIndex, false);
+        }
+      });
+    }
+    if (els.btnFsExit) {
+      els.btnFsExit.addEventListener("click", function () {
+        blurIfButton(els.btnFsExit);
+        if (window.AppFullscreen) window.AppFullscreen.exit();
       });
     }
     if (els.btnBackIntro) {
@@ -2066,7 +2128,10 @@
 
     if (els.overlay) {
       els.overlay.addEventListener("click", function (ev) {
-        if (ev.target === els.overlay) close();
+        if (ev.target === els.overlay) {
+          if (window.AppFullscreen && window.AppFullscreen.isActive()) return;
+          close();
+        }
       });
     }
 

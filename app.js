@@ -238,6 +238,10 @@
   var btnSetup = document.getElementById("btn-setup");
   var btnSound = document.getElementById("btn-sound");
   var btnFullscreen = document.getElementById("btn-fullscreen");
+  var hostBar = document.getElementById("host-bar");
+  var fsHoverZone = document.getElementById("fs-hover-zone");
+  var btnFsMenu = document.getElementById("btn-fs-menu");
+  var btnFsExit = document.getElementById("btn-fs-exit");
   var btnGoalContinue = document.getElementById("btn-goal-continue");
   var manualHint = document.getElementById("manual-hint");
   var idleTip = document.getElementById("idle-tip");
@@ -971,13 +975,150 @@
     updateUIState();
   });
 
+  var isStageFullscreen = false;
+  var hostBarPinned = false;
+
+  function getNativeFullscreenEl() {
+    return document.fullscreenElement || document.webkitFullscreenElement || null;
+  }
+
+  function syncFullscreenUI() {
+    document.body.classList.toggle("is-stage-fullscreen", isStageFullscreen);
+    if (!isStageFullscreen) {
+      hostBarPinned = false;
+      document.body.classList.remove("is-hostbar-peek");
+    } else if (hostBarPinned) {
+      document.body.classList.add("is-hostbar-peek");
+    }
+
+    if (btnFullscreen) {
+      btnFullscreen.textContent = isStageFullscreen ? "✕ 全画面解除" : "⛶ 全画面";
+      btnFullscreen.classList.toggle("is-active", isStageFullscreen);
+    }
+
+    var btnShowcaseFs = document.getElementById("btn-showcase-fullscreen");
+    if (btnShowcaseFs) {
+      btnShowcaseFs.textContent = isStageFullscreen ? "✕ 全画面解除" : "⛶ 全画面";
+      btnShowcaseFs.classList.toggle("is-active", isStageFullscreen);
+    }
+
+    if (btnFsMenu) {
+      btnFsMenu.textContent = hostBarPinned ? "▲ メニューを隠す" : "☰ メニュー";
+    }
+  }
+
+  function enterFullscreen() {
+    isStageFullscreen = true;
+    syncFullscreenUI();
+    var rootEl = document.documentElement;
+    if (rootEl && typeof rootEl.requestFullscreen === "function") {
+      try {
+        var p = rootEl.requestFullscreen();
+        if (p && typeof p.catch === "function") p.catch(function () {});
+      } catch (e) {}
+    } else if (rootEl && typeof rootEl.webkitRequestFullscreen === "function") {
+      try {
+        rootEl.webkitRequestFullscreen();
+      } catch (e) {}
+    }
+    if (window.DisplayTone && window.DisplayTone.isOpen()) {
+      requestAnimationFrame(window.DisplayTone.reposition);
+    }
+  }
+
+  function exitFullscreen() {
+    isStageFullscreen = false;
+    hostBarPinned = false;
+    document.body.classList.remove("is-hostbar-peek");
+    syncFullscreenUI();
+    if (getNativeFullscreenEl()) {
+      if (typeof document.exitFullscreen === "function") {
+        try {
+          var p = document.exitFullscreen();
+          if (p && typeof p.catch === "function") p.catch(function () {});
+        } catch (e) {}
+      } else if (typeof document.webkitExitFullscreen === "function") {
+        try {
+          document.webkitExitFullscreen();
+        } catch (e) {}
+      }
+    }
+    if (window.DisplayTone && window.DisplayTone.isOpen()) {
+      requestAnimationFrame(window.DisplayTone.reposition);
+    }
+  }
+
+  function toggleFullscreen() {
+    if (isStageFullscreen) {
+      exitFullscreen();
+    } else {
+      enterFullscreen();
+    }
+  }
+
+  function handleNativeFullscreenChange() {
+    var nativeEl = getNativeFullscreenEl();
+    if (nativeEl) {
+      isStageFullscreen = true;
+      syncFullscreenUI();
+    } else if (isStageFullscreen) {
+      isStageFullscreen = false;
+      hostBarPinned = false;
+      document.body.classList.remove("is-hostbar-peek");
+      syncFullscreenUI();
+    }
+    if (window.DisplayTone && window.DisplayTone.isOpen()) {
+      requestAnimationFrame(window.DisplayTone.reposition);
+    }
+  }
+
+  document.addEventListener("fullscreenchange", handleNativeFullscreenChange);
+  document.addEventListener("webkitfullscreenchange", handleNativeFullscreenChange);
+
+  window.AppFullscreen = {
+    isActive: function () { return isStageFullscreen; },
+    enter: enterFullscreen,
+    exit: exitFullscreen,
+    toggle: toggleFullscreen,
+    syncUI: syncFullscreenUI
+  };
+
+  if (fsHoverZone) {
+    fsHoverZone.addEventListener("mouseenter", function () {
+      if (isStageFullscreen) {
+        document.body.classList.add("is-hostbar-peek");
+      }
+    });
+  }
+
+  if (hostBar) {
+    hostBar.addEventListener("mouseleave", function () {
+      if (!isStageFullscreen || hostBarPinned) return;
+      if (window.DisplayTone && window.DisplayTone.isOpen()) return;
+      document.body.classList.remove("is-hostbar-peek");
+    });
+  }
+
+  if (btnFsMenu) {
+    btnFsMenu.addEventListener("click", function () {
+      btnFsMenu.blur();
+      if (!isStageFullscreen) return;
+      hostBarPinned = !hostBarPinned;
+      document.body.classList.toggle("is-hostbar-peek", hostBarPinned);
+      syncFullscreenUI();
+    });
+  }
+
+  if (btnFsExit) {
+    btnFsExit.addEventListener("click", function () {
+      btnFsExit.blur();
+      exitFullscreen();
+    });
+  }
+
   btnFullscreen.addEventListener("click", function () {
     btnFullscreen.blur();
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen().catch(function () {});
-    } else {
-      document.exitFullscreen().catch(function () {});
-    }
+    toggleFullscreen();
   });
 
   if (tabHome) {
@@ -1204,6 +1345,12 @@
 
     if (ev.key === "Escape" && window.DisplayTone && window.DisplayTone.isOpen() && !quizModalOpen && !amidakujiModalOpen) {
       window.DisplayTone.close();
+      return;
+    }
+
+    if (ev.key === "Escape" && !quizModalOpen && !amidakujiModalOpen && isStageFullscreen) {
+      ev.preventDefault();
+      exitFullscreen();
       return;
     }
 
