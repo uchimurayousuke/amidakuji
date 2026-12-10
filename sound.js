@@ -14,6 +14,7 @@
     this.bgmTimer = null;
     this.bgmStep = 0;
     this.drumrollTimer = null;
+    this.showcaseDrumrollTimer = null;
   }
 
   MatsuriSound.prototype.ensureContext = function () {
@@ -339,6 +340,101 @@
       }
       this._tone({ freq: 587.33, duration: 0.56, type: "sine", gain: 0.18, delay: 0.28 });
       this._tone({ freq: 1174.66, duration: 0.56, type: "sine", gain: 0.16, delay: 0.30 });
+    }
+  };
+
+  MatsuriSound.prototype.playShowcaseCurtainOpen = function () {
+    if (!this.ctx || !this.unlocked || this.muted) return;
+    // 幕が開くスウィッシュ音＋ワクワク上昇アルペジオ
+    this._noiseBurst({ duration: 0.42, freq: 900, filterType: "bandpass", q: 0.9, gain: 0.22, delay: 0 });
+    var notes = [392.0, 440.0, 523.25, 587.33, 659.25, 783.99, 1046.5];
+    for (var i = 0; i < notes.length; i++) {
+      this._tone({
+        freq: notes[i],
+        duration: i === notes.length - 1 ? 0.55 : 0.2,
+        type: "triangle",
+        gain: 0.21,
+        delay: 0.06 + i * 0.11
+      });
+    }
+    this._tone({ freq: 523.25, duration: 0.6, type: "sine", gain: 0.14, delay: 0.72 });
+  };
+
+  MatsuriSound.prototype.playShowcaseTitlePop = function () {
+    if (!this.ctx || !this.unlocked || this.muted) return;
+    var notes = [783.99, 987.77, 1174.66, 1567.98];
+    for (var i = 0; i < notes.length; i++) {
+      this._tone({
+        freq: notes[i],
+        duration: i === notes.length - 1 ? 0.42 : 0.14,
+        type: "triangle",
+        gain: 0.22,
+        delay: i * 0.055
+      });
+    }
+    this._tone({ freq: 1567.98 * 1.5, duration: 0.35, type: "sine", gain: 0.12, delay: 0.18 });
+  };
+
+  MatsuriSound.prototype.stopShowcaseDrumroll = function () {
+    if (this.showcaseDrumrollTimer) {
+      clearInterval(this.showcaseDrumrollTimer);
+      this.showcaseDrumrollTimer = null;
+    }
+  };
+
+  MatsuriSound.prototype.startShowcaseDrumroll = function () {
+    this.stopShowcaseDrumroll();
+    if (!this.ctx || !this.unlocked || this.muted) return;
+    var step = 0;
+    var self = this;
+
+    function hit() {
+      if (!self.ctx || !self.unlocked || self.muted) return;
+      var accent = (step % 4 === 0) ? 1.15 : 0.92;
+      var baseFreq = 98 + (step % 2) * 10 + (step % 8) * 2;
+      self._tone({ freq: baseFreq * 1.38, freqEnd: baseFreq * 0.68, duration: 0.068, type: "sine", gain: 0.28 * accent });
+      self._noiseBurst({ duration: 0.045, freq: 1150 + (step % 4) * 180, filterType: "bandpass", q: 1.4, gain: 0.17 * accent });
+      step += 1;
+    }
+
+    hit();
+    this.showcaseDrumrollTimer = setInterval(hit, 72);
+  };
+
+  MatsuriSound.prototype.playShowcaseReveal = function (isGrand) {
+    if (!this.ctx || !this.unlocked || this.muted) return;
+    // バーン!!（低音太鼓＋シンバル風バースト＋華やかファンファーレ）
+    this._tone({ freq: 120, freqEnd: 46, duration: 0.45, type: "sine", gain: 0.65, delay: 0 });
+    this._noiseBurst({ duration: 0.35, freq: 2100, filterType: "highpass", q: 0.7, gain: 0.42, delay: 0 });
+
+    if (isGrand) {
+      var deluxe = [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98];
+      for (var i = 0; i < deluxe.length; i++) {
+        this._tone({
+          freq: deluxe[i],
+          duration: i === deluxe.length - 1 ? 0.95 : 0.24,
+          type: "triangle",
+          gain: 0.26,
+          delay: 0.04 + i * 0.07
+        });
+      }
+      this._tone({ freq: 523.25, duration: 0.95, type: "sine", gain: 0.2, delay: 0.4 });
+      this._tone({ freq: 783.99, duration: 0.95, type: "sine", gain: 0.18, delay: 0.42 });
+      this._tone({ freq: 1046.5, duration: 0.95, type: "sine", gain: 0.18, delay: 0.44 });
+    } else {
+      var fanfare = [523.25, 659.25, 783.99, 1046.5];
+      for (var j = 0; j < fanfare.length; j++) {
+        this._tone({
+          freq: fanfare[j],
+          duration: j === fanfare.length - 1 ? 0.72 : 0.2,
+          type: "triangle",
+          gain: 0.25,
+          delay: 0.03 + j * 0.07
+        });
+      }
+      this._tone({ freq: 523.25, duration: 0.68, type: "sine", gain: 0.18, delay: 0.26 });
+      this._tone({ freq: 783.99, duration: 0.68, type: "sine", gain: 0.16, delay: 0.28 });
+      this._tone({ freq: 1046.5, duration: 0.68, type: "sine", gain: 0.16, delay: 0.30 });
     }
   };
 

@@ -1137,19 +1137,15 @@
   // Prize Showcase integration
   if (window.PrizeShowcase) {
     window.PrizeShowcase.init({
+      sound: sound,
+      onSoundStateChange: updateUIState,
       onStart: function () {
         sound.unlock().then(function () {
-          sound.playStart();
           updateUIState();
         });
       },
-      onReveal: function (item, index) {
+      onReveal: function () {
         sound.unlock().then(function () {
-          if (item && item.isGrand) {
-            sound.playKusudama(true);
-          } else {
-            sound.playTurn(index || 0);
-          }
           updateUIState();
         });
       }

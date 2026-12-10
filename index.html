@@ -357,15 +357,18 @@
     </div>
   </div>
 
-  <!-- Prize Showcase Overlay (Placeholder UI for MC prize presentation) -->
+  <!-- Prize Showcase Theater Overlay -->
   <div class="showcase-backdrop hidden" id="showcase-overlay" role="dialog" aria-modal="true" aria-labelledby="showcase-title">
     <div class="showcase-shell">
       <div class="showcase-topbar">
         <div class="showcase-title-group">
-          <span class="showcase-title" id="showcase-title">🎁 景品発表（仮UI）</span>
+          <span class="showcase-title" id="showcase-title">🎁 景品発表</span>
           <span class="showcase-progress" id="showcase-progress">発表待機中</span>
         </div>
-        <button id="btn-showcase-close" class="modal-close" type="button" aria-label="閉じる">✕</button>
+        <div class="showcase-topbar-actions">
+          <button id="btn-showcase-open-editor" class="btn btn-sm" type="button" title="景品ごとの画像と「○○○で賞」を設定">🖼 画像・賞名設定</button>
+          <button id="btn-showcase-close" class="modal-close" type="button" aria-label="閉じる">✕</button>
+        </div>
       </div>
 
       <!-- View 1: Intro / Order Setup -->
@@ -381,27 +384,36 @@
                 <option value="random">ランダム順</option>
               </select>
             </label>
+            <label class="showcase-field">
+              <span>幕の演出：</span>
+              <select id="showcase-curtain-mode">
+                <option value="grand_and_first">最初と★特賞だけ幕から開始（おすすめ）</option>
+                <option value="every_prize">毎回、幕閉→幕開けから演出</option>
+                <option value="first_only">最初の1回だけ幕を開ける</option>
+              </select>
+            </label>
             <label class="showcase-check">
               <input type="checkbox" id="showcase-step-reveal" checked />
-              <span>1つずつ「？？？」から公開する</span>
+              <span>1つずつ演出して公開する</span>
             </label>
           </div>
-          <button id="btn-showcase-start" class="btn btn-primary showcase-start-btn" type="button">
-            ▶ 発表スタート (Space)
-          </button>
+          <div class="showcase-intro-actions">
+            <button id="btn-showcase-intro-editor" class="btn" type="button">
+              🖼 画像・賞タイトルを設定する
+            </button>
+            <button id="btn-showcase-start" class="btn btn-primary showcase-start-btn" type="button">
+              ▶ 発表スタート (Space)
+            </button>
+          </div>
         </div>
       </section>
 
-      <!-- View 2: Presenting -->
-      <section class="showcase-view hidden" id="showcase-view-presenting">
-        <div class="showcase-stage-card" id="showcase-stage-card">
-          <div class="showcase-card-meta" id="showcase-card-meta">第 1 景品</div>
-          <div class="showcase-card-badge" id="showcase-card-badge">未公開</div>
-          <div class="showcase-card-title" id="showcase-card-title">？？？</div>
-          <p class="showcase-card-desc" id="showcase-card-desc"></p>
-          <button id="btn-showcase-reveal" class="btn btn-primary showcase-reveal-btn" type="button">
-            👀 この景品を公開する
-          </button>
+      <!-- View 2: Presenting (16:9 Theater Stage) -->
+      <section class="showcase-view showcase-view-presenting hidden" id="showcase-view-presenting">
+        <div class="showcase-stage-area">
+          <div class="showcase-canvas-box" id="showcase-canvas-box">
+            <canvas id="showcase-canvas" width="1280" height="720"></canvas>
+          </div>
         </div>
 
         <div class="showcase-chip-strip" id="showcase-chip-strip"></div>
@@ -409,7 +421,8 @@
         <div class="showcase-controls">
           <div class="showcase-controls-left">
             <button id="btn-showcase-prev" class="btn" type="button">← 前へ</button>
-            <button id="btn-showcase-next" class="btn btn-primary" type="button">公開する</button>
+            <button id="btn-showcase-next" class="btn btn-primary" type="button">🎬 幕を開ける (Space)</button>
+            <button id="btn-showcase-replay" class="btn" type="button" title="この景品の演出をやり直す (R)">↺ この景品をやり直す</button>
           </div>
           <div class="showcase-controls-right">
             <button id="btn-showcase-reveal-all" class="btn" type="button">全公開して一覧へ (G)</button>
@@ -418,7 +431,24 @@
         </div>
       </section>
 
-      <!-- View 3: Summary Grid -->
+      <!-- View 3: Media & Award Title Editor -->
+      <section class="showcase-view hidden" id="showcase-view-editor">
+        <div class="showcase-editor-topbar">
+          <p class="showcase-editor-note">※ 各景品の「〇〇〇で賞」と画像を設定できます（ブラウザに自動保存）。ファイル名に景品名が含まれると自動で割り当てられます。</p>
+          <div class="showcase-editor-bulk">
+            <button id="btn-showcase-bulk-images" class="btn btn-primary btn-sm" type="button">📂 画像をまとめて選択（複数可）</button>
+            <input type="file" id="input-showcase-bulk-images" accept="image/*" multiple class="hidden" />
+            <input type="file" id="input-showcase-single-image" accept="image/*" class="hidden" />
+          </div>
+        </div>
+        <div class="showcase-editor-rows" id="showcase-editor-rows"></div>
+        <div class="showcase-controls">
+          <span></span>
+          <button id="btn-showcase-editor-done" class="btn btn-primary" type="button">✔ 設定を閉じる</button>
+        </div>
+      </section>
+
+      <!-- View 4: Summary Grid -->
       <section class="showcase-view hidden" id="showcase-view-summary">
         <div class="showcase-summary-grid" id="showcase-summary-grid"></div>
         <div class="showcase-controls">
