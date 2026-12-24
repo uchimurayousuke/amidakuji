@@ -294,9 +294,6 @@
     if (media.awardTitle && media.awardTitle.trim()) {
       return media.awardTitle.trim();
     }
-    if (item && item.isGrand) {
-      return "★ 特賞で賞 ★";
-    }
     return "第 " + (idx + 1) + " 景品で賞";
   }
 
@@ -883,19 +880,11 @@
     ctx.ellipse(cx + 26, cy - 80, 24, 14, 0.35, 0, Math.PI * 2);
     ctx.stroke();
 
-    if (item && item.isGrand) {
-      ctx.fillStyle = "#b45309";
-      ctx.font = "900 24px " + FONT_FAMILY;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("★ 特賞スペシャル ★", cx, y + 46);
-    } else {
-      ctx.fillStyle = "#7a1414";
-      ctx.font = "900 22px " + FONT_FAMILY;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("第 " + (idx + 1) + " 景品", cx, y + 46);
-    }
+    ctx.fillStyle = (item && item.isGrand) ? "#b45309" : "#7a1414";
+    ctx.font = "900 22px " + FONT_FAMILY;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("第 " + (idx + 1) + " 景品", cx, y + 46);
 
     ctx.restore();
   }
@@ -1216,7 +1205,7 @@
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
 
-    var label = (item && item.isGrand ? "★特賞 " : "") + (item ? item.title : "");
+    var label = item ? item.title : "";
     var nameFontPx = label.length > 14 ? 40 : 50;
     ctx.font = "900 " + nameFontPx + "px " + FONT_FAMILY;
     ctx.lineWidth = 9;
@@ -1603,7 +1592,9 @@
 
     if (state.view === "intro") {
       els.progress.textContent = "発表待機中";
-      els.introCounts.textContent = "全 " + total + " 個の景品（うち ★特賞 " + grandCount + " 個）";
+      els.introCounts.textContent = (grandCount > 0 && grandCount < total)
+        ? ("全 " + total + " 個の景品（うち ★特賞 " + grandCount + " 個）")
+        : ("全 " + total + " 個の景品");
       if (els.selectOrder) els.selectOrder.value = state.orderMode;
       if (els.selectCurtainMode) els.selectCurtainMode.value = state.curtainMode;
       if (els.checkStepReveal) els.checkStepReveal.checked = state.stepReveal;
@@ -1688,7 +1679,7 @@
 
       var titleEl = document.createElement("strong");
       titleEl.className = "summary-title";
-      titleEl.textContent = (sItem.isGrand ? "★ " : "") + sItem.title;
+      titleEl.textContent = sItem.title;
 
       card.appendChild(numEl);
       card.appendChild(titleEl);

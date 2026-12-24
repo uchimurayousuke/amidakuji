@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>年末ジャンボ イベントゲーム会場</title>
-  <link rel="stylesheet" href="styles.css?v=20261224-1" />
+  <link rel="stylesheet" href="styles.css?v=20261224-2" />
 </head>
 <body>
   <div class="app-root" id="app-root">
@@ -138,12 +138,21 @@
         </div>
 
         <div class="floating-hint idle-tip" id="idle-tip">
-          💡 上の名前タグを直接クリックしてもスタートできます
+          💡 上の名前タグ：クリックでスタート ／ 右クリックで名前変更
         </div>
 
         <button id="btn-goal-continue" class="btn-goal-continue hidden" type="button">
           ▶ 次の抽選へ進む (Space)
         </button>
+
+        <form class="inline-rename-popover hidden" id="inline-rename-popover" autocomplete="off">
+          <label class="inline-rename-label" id="inline-rename-label" for="input-inline-rename">名前を変更</label>
+          <input type="text" id="input-inline-rename" class="inline-rename-input" maxlength="20" placeholder="名前を入力" />
+          <div class="inline-rename-actions">
+            <button type="button" id="btn-inline-rename-cancel" class="btn btn-sm">キャンセル</button>
+            <button type="submit" id="btn-inline-rename-save" class="btn btn-sm btn-primary">✔ 変更</button>
+          </div>
+        </form>
       </div>
 
       <div class="canvas-box quiz-stage hidden" id="quiz-stage">
@@ -660,15 +669,15 @@
     </div>
   </aside>
 
-  <script src="event_data.js?v=20261224-1"></script>
-  <script src="nobilkun.js?v=20261224-1"></script>
-  <script src="sound.js?v=20261224-1"></script>
-  <script src="ladder.js?v=20261224-1"></script>
-  <script src="renderer.js?v=20261224-1"></script>
-  <script src="prize_showcase.js?v=20261224-1"></script>
-  <script src="quiz_excel.js?v=20261224-1"></script>
-  <script src="quiz.js?v=20261224-1"></script>
-  <script src="display_tone.js?v=20261224-1"></script>
-  <script src="app.js?v=20261224-1"></script>
+  <script src="event_data.js?v=20261224-2"></script>
+  <script src="nobilkun.js?v=20261224-2"></script>
+  <script src="sound.js?v=20261224-2"></script>
+  <script src="ladder.js?v=20261224-2"></script>
+  <script src="renderer.js?v=20261224-2"></script>
+  <script src="prize_showcase.js?v=20261224-2"></script>
+  <script src="quiz_excel.js?v=20261224-2"></script>
+  <script src="quiz.js?v=20261224-2"></script>
+  <script src="display_tone.js?v=20261224-2"></script>
+  <script src="app.js?v=20261224-2"></script>
 </body>
 </html>

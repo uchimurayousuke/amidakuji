@@ -264,6 +264,11 @@
   var btnGoalContinue = document.getElementById("btn-goal-continue");
   var manualHint = document.getElementById("manual-hint");
   var idleTip = document.getElementById("idle-tip");
+  var inlineRenamePopover = document.getElementById("inline-rename-popover");
+  var inlineRenameLabel = document.getElementById("inline-rename-label");
+  var inputInlineRename = document.getElementById("input-inline-rename");
+  var btnInlineRenameCancel = document.getElementById("btn-inline-rename-cancel");
+  var renamingLane = -1;
 
   // Mode Switcher DOM
   var activeGame = null;
@@ -450,8 +455,60 @@
     updateUIState();
   }
 
+  function closeInlineRename() {
+    renamingLane = -1;
+    if (inlineRenamePopover) {
+      inlineRenamePopover.classList.add("hidden");
+    }
+  }
+
+  function openInlineRename(laneIndex) {
+    if (!inlineRenamePopover || !inputInlineRename || !state.ladder) return;
+    if (laneIndex < 0 || laneIndex >= state.names.length) return;
+    renamingLane = laneIndex;
+    var layout = state.ladder.layout;
+    var lx = layout.lanes[laneIndex];
+    var tagBottomY = layout.topY - 12;
+    var leftPct = clamp((lx / W) * 100, 11, 89);
+    var topPct = clamp(((tagBottomY + 8) / H) * 100, 12, 70);
+    inlineRenamePopover.style.left = leftPct + "%";
+    inlineRenamePopover.style.top = topPct + "%";
+    if (inlineRenameLabel) {
+      inlineRenameLabel.textContent = "✏ 名前を変更（" + (laneIndex + 1) + "番）";
+    }
+    inputInlineRename.value = state.names[laneIndex];
+    inlineRenamePopover.classList.remove("hidden");
+    inputInlineRename.focus();
+    inputInlineRename.select();
+  }
+
+  function commitInlineRename() {
+    if (renamingLane < 0 || !inputInlineRename) {
+      closeInlineRename();
+      return;
+    }
+    var trimmed = inputInlineRename.value.trim();
+    if (trimmed) {
+      state.names[renamingLane] = trimmed;
+      if (state.ladder && Array.isArray(state.ladder.names)) {
+        state.ladder.names[renamingLane] = trimmed;
+      }
+      for (var i = 0; i < state.results.length; i++) {
+        if (state.results[i] && state.results[i].startLane === renamingLane) {
+          state.results[i].name = trimmed;
+        }
+      }
+      saveToStorage();
+      updateUIState();
+      updateHomeSummary();
+      renderCurrentFrame();
+    }
+    closeInlineRename();
+  }
+
   function startRun(startLanes, modeName) {
     if (state.mode !== "idle" || !startLanes || startLanes.length === 0) return;
+    closeInlineRename();
 
     state.manualAddMode = false;
     state.hoverRung = null;
@@ -730,6 +787,7 @@
   function switchGame(gameName, updateHash) {
     var nextGame = gameName === "quiz" ? "quiz" : gameName === "amidakuji" ? "amidakuji" : "home";
     if (activeGame === nextGame) return;
+    closeInlineRename();
 
     if (activeGame === "amidakuji") {
       if (state.mode !== "idle") {
@@ -828,6 +886,7 @@
   }
 
   function openSetupModal() {
+    closeInlineRename();
     inputNames.value = state.names.join("\n");
     inputPrizes.value = state.prizes.join("\n");
     optFog.checked = state.options.useFog;
@@ -868,6 +927,7 @@
   }
 
   function openResultsModal() {
+    closeInlineRename();
     resultsSummary.textContent = "当選済み " + state.results.length + "名 / 全" + state.names.length + "名";
     resultsTbody.innerHTML = "";
     if (state.results.length === 0) {
@@ -1223,7 +1283,51 @@
     canvas.style.cursor = "default";
   });
 
+  canvas.addEventListener("contextmenu", function (ev) {
+    if (state.mode !== "idle" || !state.ladder) return;
+    var world = window.MatsuriRenderer.clientToWorld(canvas, ev.clientX, ev.clientY, { zoom: 1.0, x: W / 2, y: H / 2 });
+    var hitLane = window.MatsuriRenderer.hitTestParticipantTag(state.ladder.layout, world.x, world.y);
+    if (hitLane >= 0) {
+      ev.preventDefault();
+      openInlineRename(hitLane);
+    }
+  });
+
+  if (inlineRenamePopover) {
+    inlineRenamePopover.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      commitInlineRename();
+    });
+  }
+
+  if (btnInlineRenameCancel) {
+    btnInlineRenameCancel.addEventListener("click", function () {
+      closeInlineRename();
+    });
+  }
+
+  if (inputInlineRename) {
+    inputInlineRename.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape") {
+        ev.preventDefault();
+        ev.stopPropagation();
+        closeInlineRename();
+      }
+    });
+  }
+
+  document.addEventListener("mousedown", function (ev) {
+    if (renamingLane < 0 || !inlineRenamePopover) return;
+    if (!inlineRenamePopover.contains(ev.target)) {
+      closeInlineRename();
+    }
+  });
+
   canvas.addEventListener("click", function (ev) {
+    if (renamingLane >= 0) {
+      closeInlineRename();
+      return;
+    }
     if (state.mode !== "idle" || !state.ladder) return;
     var world = window.MatsuriRenderer.clientToWorld(canvas, ev.clientX, ev.clientY, { zoom: 1.0, x: W / 2, y: H / 2 });
 
@@ -1328,6 +1432,7 @@
 
   btnShowcase.addEventListener("click", function () {
     if (state.mode !== "idle" || !window.PrizeShowcase) return;
+    closeInlineRename();
     closeSetupModal();
     closeResultsModal();
     window.PrizeShowcase.open(state.prizes);
