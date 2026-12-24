@@ -7,7 +7,10 @@
   var DRUMROLL_DURATION = 1.35;
   var TIMER_CIRCUMFERENCE = 2 * Math.PI * 42; // r=42 in viewBox 100x100
 
-  var DEFAULT_QUESTIONS = [
+  var EVENT_DATA = window.EVENT_DATA || {};
+  var QUIZ_DATA_VERSION = (EVENT_DATA.quiz && EVENT_DATA.quiz.dataVersion) || "default";
+
+  var FALLBACK_QUESTIONS = [
     {
       answer: "×",
       category: "雑学",
@@ -69,6 +72,10 @@
       explanation: "「四扇（しおうぎ）・五煙草（ごたばこ）・六座頭（ろくざとう）」まで続くのが江戸時代から伝わる説です！"
     }
   ];
+
+  var DEFAULT_QUESTIONS = (EVENT_DATA.quiz && Array.isArray(EVENT_DATA.quiz.questions) && EVENT_DATA.quiz.questions.length > 0)
+    ? EVENT_DATA.quiz.questions
+    : FALLBACK_QUESTIONS;
 
   var DEFAULT_OPTIONS = {
     title: "年末ジャンボ 〇×クイズ大会",
@@ -201,6 +208,7 @@
   function saveToStorage() {
     try {
       var payload = {
+        dataVersion: QUIZ_DATA_VERSION,
         title: state.title,
         questions: state.questions,
         options: state.options,
@@ -219,7 +227,8 @@
       var raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return false;
       var parsed = JSON.parse(raw);
-      if (!parsed || !Array.isArray(parsed.questions) || parsed.questions.length === 0) return false;
+      if (!parsed || parsed.dataVersion !== QUIZ_DATA_VERSION) return false;
+      if (!Array.isArray(parsed.questions) || parsed.questions.length === 0) return false;
 
       var loadedQ = [];
       for (var i = 0; i < parsed.questions.length; i++) {
