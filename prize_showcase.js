@@ -278,7 +278,15 @@
 
   function getItemMedia(item) {
     if (!item) return { awardTitle: "", imageDataUrl: "" };
-    return mediaMap[item.title] || { awardTitle: "", imageDataUrl: "" };
+    var builtInMap = (window.EVENT_DATA && window.EVENT_DATA.showcaseMedia) || {};
+    var builtIn = builtInMap[item.title] || {};
+    var local = mediaMap[item.title] || {};
+    var awardTitle = (local.awardTitle && local.awardTitle.trim()) ? local.awardTitle : (builtIn.awardTitle || "");
+    var imageDataUrl = local.imageDataUrl || builtIn.imageDataUrl || "";
+    if (imageDataUrl && !imageCache[imageDataUrl]) {
+      ensureImageCached(imageDataUrl);
+    }
+    return { awardTitle: awardTitle, imageDataUrl: imageDataUrl };
   }
 
   function getAwardDisplayTitle(item, idx) {

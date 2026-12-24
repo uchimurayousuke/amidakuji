@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>年末ジャンボ イベントゲーム会場</title>
-  <link rel="stylesheet" href="styles.css?v=20261210-4" />
+  <link rel="stylesheet" href="styles.css?v=20261224-1" />
 </head>
 <body>
   <div class="app-root" id="app-root">
@@ -16,7 +16,7 @@
           <button id="tab-quiz" class="mode-tab" type="button" role="tab" aria-selected="false">⭕❌ 〇×クイズ</button>
         </div>
         <span class="progress-badge" id="home-badge">🎉 ゲーム選択</span>
-        <span class="progress-badge hidden" id="progress-badge">残り 18 / 18名</span>
+        <span class="progress-badge hidden" id="progress-badge">残り 12 / 12名</span>
         <span class="progress-badge hidden" id="quiz-progress-badge">待機中・全 10 問</span>
       </div>
 
@@ -108,7 +108,7 @@
               </div>
               <h2 class="home-card-title">あみだくじ</h2>
               <p class="home-card-desc">景品発表・ドキドキ抽選レース！</p>
-              <span class="home-card-meta" id="home-amidakuji-meta">参加者 18名・残り 18名</span>
+              <span class="home-card-meta" id="home-amidakuji-meta">参加者 12名・残り 12名</span>
               <span class="home-card-cta">▶ あみだくじを開く (1)</span>
             </button>
 
@@ -282,7 +282,7 @@
             <textarea id="input-prizes" rows="10" spellcheck="false" placeholder="★温泉旅行 | ペア宿泊券&#10;高級和牛&#10;美容家電..."></textarea>
             <div class="field-actions">
               <button id="btn-shuffle-prizes" class="btn btn-sm" type="button">🔀 景品をシャッフル</button>
-              <button id="btn-load-sample" class="btn btn-sm" type="button">📝 18名サンプル読込</button>
+              <button id="btn-load-sample" class="btn btn-sm" type="button">📝 12名本番データ読込</button>
             </div>
           </div>
         </div>
@@ -339,7 +339,7 @@
       </div>
 
       <div class="modal-body">
-        <p class="results-summary" id="results-summary">当選済み 0名 / 全18名</p>
+        <p class="results-summary" id="results-summary">当選済み 0名 / 全12名</p>
         <div class="results-table-wrap">
           <table class="results-table">
             <thead>
@@ -381,7 +381,7 @@
       <!-- View 1: Intro / Order Setup -->
       <section class="showcase-view" id="showcase-view-intro">
         <div class="showcase-intro-box">
-          <p class="showcase-intro-counts" id="showcase-intro-counts">全 18 個の景品</p>
+          <p class="showcase-intro-counts" id="showcase-intro-counts">全 12 個の景品</p>
           <div class="showcase-intro-controls">
             <label class="showcase-field">
               <span>発表順：</span>
@@ -438,7 +438,7 @@
         </div>
 
         <div class="showcase-fs-hud" id="showcase-fs-hud">
-          <span class="showcase-fs-progress" id="showcase-fs-progress">1 / 18</span>
+          <span class="showcase-fs-progress" id="showcase-fs-progress">1 / 12</span>
           <button id="btn-showcase-fs-prev" class="showcase-fs-btn" type="button" title="前へ (←)">←</button>
           <button id="btn-showcase-fs-next" class="showcase-fs-btn is-primary" type="button" title="次へ進む (Space)">🎬 幕を開ける</button>
           <button id="btn-showcase-fs-replay" class="showcase-fs-btn" type="button" title="この景品をやり直す (R)">↺</button>
@@ -660,14 +660,15 @@
     </div>
   </aside>
 
-  <script src="nobilkun.js?v=20261210-4"></script>
-  <script src="sound.js?v=20261210-4"></script>
-  <script src="ladder.js?v=20261210-4"></script>
-  <script src="renderer.js?v=20261210-4"></script>
-  <script src="prize_showcase.js?v=20261210-4"></script>
-  <script src="quiz_excel.js?v=20261210-4"></script>
-  <script src="quiz.js?v=20261210-4"></script>
-  <script src="display_tone.js?v=20261210-4"></script>
-  <script src="app.js?v=20261210-4"></script>
+  <script src="event_data.js?v=20261224-1"></script>
+  <script src="nobilkun.js?v=20261224-1"></script>
+  <script src="sound.js?v=20261224-1"></script>
+  <script src="ladder.js?v=20261224-1"></script>
+  <script src="renderer.js?v=20261224-1"></script>
+  <script src="prize_showcase.js?v=20261224-1"></script>
+  <script src="quiz_excel.js?v=20261224-1"></script>
+  <script src="quiz.js?v=20261224-1"></script>
+  <script src="display_tone.js?v=20261224-1"></script>
+  <script src="app.js?v=20261224-1"></script>
 </body>
 </html>

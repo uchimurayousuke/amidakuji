@@ -5,17 +5,36 @@
   var W = 1280;
   var H = 720;
 
-  var DEFAULT_NAMES = [
-    "田中", "佐藤", "鈴木", "高橋", "伊藤", "渡辺",
-    "山本", "中村", "小林", "加藤", "吉田", "山田",
-    "佐々木", "山口", "松本", "井上", "木村", "林"
+  var EVENT_DATA = window.EVENT_DATA || {};
+  var DATA_VERSION = EVENT_DATA.dataVersion || "default";
+
+  var FALLBACK_NAMES = [
+    "参加者1", "参加者2", "参加者3", "参加者4", "参加者5", "参加者6",
+    "参加者7", "参加者8", "参加者9", "参加者10", "参加者11", "参加者12"
   ];
 
-  var DEFAULT_PRIZES = [
-    "高級和牛", "カフェ券", "美容家電", "カタログ", "ホット皿", "高級チョコ",
-    "★温泉旅行", "ギフト券", "入浴剤", "電気ケトル", "ラーメン", "イヤホン",
-    "旬の果物", "珈琲メーカ", "★お肉ギフト", "お米10kg", "映画ペア券", "スイーツ"
+  var FALLBACK_PRIZES = [
+    "★お菓子詰め合わせ",
+    "★お年玉",
+    "★ステックコーヒーセット",
+    "★お餅セット|餅・餅醤油・のり",
+    "★Amazonギフト",
+    "★カップ麺セット",
+    "★スープ系セット",
+    "★お菓子詰め合わせ",
+    "★おつまみセット",
+    "★お年玉",
+    "★みかん",
+    "★Amazonギフト"
   ];
+
+  var DEFAULT_NAMES = (EVENT_DATA.amidakuji && Array.isArray(EVENT_DATA.amidakuji.names) && EVENT_DATA.amidakuji.names.length >= 2)
+    ? EVENT_DATA.amidakuji.names.slice()
+    : FALLBACK_NAMES.slice();
+
+  var DEFAULT_PRIZES = (EVENT_DATA.amidakuji && Array.isArray(EVENT_DATA.amidakuji.prizes) && EVENT_DATA.amidakuji.prizes.length >= 2)
+    ? EVENT_DATA.amidakuji.prizes.slice()
+    : FALLBACK_PRIZES.slice();
 
   var DEFAULT_OPTIONS = {
     useFog: true,
@@ -292,6 +311,7 @@
   function saveToStorage() {
     try {
       var payload = {
+        dataVersion: DATA_VERSION,
         names: state.names,
         prizes: state.prizes,
         options: state.options,
@@ -312,7 +332,8 @@
       var raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return false;
       var parsed = JSON.parse(raw);
-      if (!parsed || !Array.isArray(parsed.names) || parsed.names.length < 2) return false;
+      if (!parsed || parsed.dataVersion !== DATA_VERSION) return false;
+      if (!Array.isArray(parsed.names) || parsed.names.length < 2) return false;
       state.names = parsed.names.slice(0, 24);
       state.prizes = Array.isArray(parsed.prizes) ? parsed.prizes.slice(0, state.names.length) : [];
       while (state.prizes.length < state.names.length) {
