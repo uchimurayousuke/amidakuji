@@ -557,9 +557,7 @@
         drawPrizeLabel(ctx, parsed.clean, px, boxY + 35, maxTxtW, sSize - 1, mSize - 1, 11);
       } else if (parsed.isGrand) {
         ctx.fillStyle = "#7a1414";
-        ctx.font = "900 11.5px " + FONT_FAMILY;
-        ctx.fillText("★特賞", px, boxY + 17, maxTxtW);
-        drawPrizeLabel(ctx, parsed.clean, px, boxY + 37, maxTxtW, sSize, mSize - 0.5, 11);
+        drawPrizeLabel(ctx, parsed.clean, px, boxY + boxH / 2, maxTxtW, sSize + 1, mSize + 0.5, 13);
       } else {
         ctx.fillStyle = "#ffe39c";
         drawPrizeLabel(ctx, parsed.clean, px, boxY + boxH / 2, maxTxtW, sSize, mSize, 13);
@@ -776,7 +774,7 @@
         ctx.textAlign = "center";
         ctx.fillStyle = styleOpts.bannerSubColor;
         ctx.font = "800 21px " + FONT_FAMILY;
-        ctx.fillText(isAll ? "祝・全員ゴール！" : isGrand ? "★ 特賞ご当選！ ★" : "祝・ご当選！", cx, by + 56);
+        ctx.fillText(isAll ? "祝・全員ゴール！" : "祝・ご当選！", cx, by + 56);
 
         ctx.fillStyle = styleOpts.bannerNameColor;
         ctx.font = "900 34px " + FONT_FAMILY;
@@ -802,8 +800,6 @@
         ctx.font = "900 23px " + FONT_FAMILY;
         var pillLabel = isAll
           ? "「結果一覧」で全員分を確認！"
-          : isGrand
-          ? ("★特賞 " + state.goalPrizeClean)
           : state.goalPrizeClean;
         ctx.fillText(pillLabel, cx, by + 190, 276);
 
