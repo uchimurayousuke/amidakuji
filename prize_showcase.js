@@ -174,8 +174,24 @@
   function ensureImageCached(dataUrl) {
     if (!dataUrl || imageCache[dataUrl]) return;
     var img = new Image();
+    img.onload = function () {
+      if (state.open && state.view === "presenting") {
+        renderStageCanvas();
+      }
+    };
     img.src = dataUrl;
     imageCache[dataUrl] = img;
+  }
+
+  function preloadBuiltInMedia() {
+    var builtInMap = (window.EVENT_DATA && window.EVENT_DATA.showcaseMedia) || {};
+    var keys = Object.keys(builtInMap);
+    for (var i = 0; i < keys.length; i++) {
+      var entry = builtInMap[keys[i]];
+      if (entry && entry.imageDataUrl) {
+        ensureImageCached(entry.imageDataUrl);
+      }
+    }
   }
 
   function loadAllMedia() {
@@ -1814,6 +1830,7 @@
     state.rawPrizes = Array.isArray(prizes) ? prizes.slice() : [];
     state.view = "intro";
     state.open = true;
+    preloadBuiltInMedia();
     rebuildItems();
     loadAllMedia().then(function () {
       if (state.open) render();
@@ -2145,6 +2162,7 @@
       window.NobilkunAnim.updateAnimState(state.nobilAnim, 0, "intro", false, 0, 1, true);
     }
     bindEvents();
+    preloadBuiltInMedia();
     loadAllMedia();
   }
 

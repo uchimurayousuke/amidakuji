@@ -4,7 +4,7 @@
   // Site-embedded production event data (loaded before app.js / prize_showcase.js).
   // Bump `dataVersion` whenever you update default names or prizes so existing browsers refresh automatically.
   window.EVENT_DATA = {
-    dataVersion: "20261224-prizes-12",
+    dataVersion: "20261225-prizes-12-v2",
 
     amidakuji: {
       names: [
@@ -16,21 +16,30 @@
         "★お菓子詰め合わせ",
         "★お年玉",
         "★ステックコーヒーセット",
-        "★お餅セット|餅・餅醤油・のり",
+        "★蕎麦とおもちのセット",
         "★Amazonギフト",
         "★カップ麺セット",
-        "★スープ系セット",
+        "★スープセット",
         "★お菓子詰め合わせ",
         "★おつまみセット",
         "★お年玉",
-        "★みかん",
+        "★マスカットゼリー",
         "★Amazonギフト"
       ]
     },
 
-    // Optional built-in prize showcase media keyed by prize title (without leading "★").
-    // Example: "お年玉": { awardTitle: "お年玉で賞", imageDataUrl: "images/otoshidama.jpg" }
-    showcaseMedia: {},
+    // Built-in prize showcase media keyed by prize title (without leading "★").
+    showcaseMedia: {
+      "お年玉": { awardTitle: "あの頃を思い出しま賞", imageDataUrl: "prize_images/otoshidama.jpg" },
+      "Amazonギフト": { awardTitle: "好きなものを買いま賞", imageDataUrl: "prize_images/amazon_gift.jpg" },
+      "お菓子詰め合わせ": { awardTitle: "糖分を摂りま賞", imageDataUrl: "prize_images/okashi_set.jpg" },
+      "ステックコーヒーセット": { awardTitle: "ひと息つきま賞", imageDataUrl: "prize_images/stick_coffee.jpg" },
+      "蕎麦とおもちのセット": { awardTitle: "新年を迎えま賞", imageDataUrl: "prize_images/soba_mochi.png" },
+      "カップ麺セット": { awardTitle: "非常時に備えま賞", imageDataUrl: "prize_images/cup_noodle.jpg" },
+      "スープセット": { awardTitle: "暖まりま賞", imageDataUrl: "prize_images/soup_set.jpg" },
+      "おつまみセット": { awardTitle: "飲み過ぎに気を付けま賞", imageDataUrl: "prize_images/otsumami_set.jpg" },
+      "マスカットゼリー": { awardTitle: "お歳暮気分を味わいま賞", imageDataUrl: "prize_images/muscat_jelly.png" }
+    },
 
     quiz: {
       dataVersion: "20261224-quiz-10",
